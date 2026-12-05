@@ -20,12 +20,12 @@ import { buildRequestDiagnostic, classifyRequestFailure, formatRequestDiagnostic
 import { getSubscriptionsForFeed, listsSubscriptionChannelError } from '../../src/renderer/helpers/subscription-channels.js'
 import { filterSubscriptionsForFeed } from '../../src/renderer/helpers/subscription-groups.js'
 import { extractAssignedJsonObject } from '../../src/renderer/helpers/assigned-json.js'
-import { getSubscriptionVideoSortTimestamp, updateUpcomingPremiereState, reconcileFetchedSubscriptionEntries } from '../../src/renderer/helpers/subscription-entries.js'
+import { getSubscriptionVideoSortTimestamp, updateUpcomingPremiereState, reconcileFetchedSubscriptionEntries, appendUploadsUntilCached, hasSubscriptionUploadsGap } from '../../src/renderer/helpers/subscription-entries.js'
 import { usesInvidiousApi } from '../../src/apiBackends.js'
 import { canKeepSubscriptionFeedWithoutNewUploads, hasNoNewSubscriptionUploads, isSubscriptionFeedRecentlyFetched } from '../../src/renderer/helpers/subscriptionUploadCheck.js'
 import { selectSubscriptionCollaborationChecks } from '../../src/renderer/helpers/subscriptionCollaborationChecks.js'
 
-const { parseLocalChannelShorts, parseLocalPlaylistVideos } = createLocalFeedParsers(() => false)
+const { parseLocalChannelShorts, parseLocalChannelVideos, parseLocalPlaylistVideos } = createLocalFeedParsers(() => false)
 
 const networkSource = (await readFile(new URL('../../src/renderer/helpers/networkRecovery.js', import.meta.url), 'utf8'))
   .replace(/^import .* from .*\n/gm, '').replace(/^export /gm, '')
@@ -141,6 +141,8 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     listsSubscriptionChannelError,
     filterSubscriptionsForFeed,
     reconcileFetchedSubscriptionEntries,
+    appendUploadsUntilCached,
+    hasSubscriptionUploadsGap,
     canKeepSubscriptionFeedWithoutNewUploads,
     hasNoNewSubscriptionUploads,
     isSubscriptionFeedRecentlyFetched,
@@ -185,6 +187,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     isLocalChannelRemovedError: () => false,
     isLocalPlaylistAlertError,
     parseLocalChannelShorts,
+    parseLocalChannelVideos,
     parseInRequestLanguage,
     parseSubscriptionRss,
     parseRssUpcomingInfo,

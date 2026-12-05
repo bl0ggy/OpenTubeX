@@ -36,6 +36,7 @@ import {
   isLocalPlaylistAlertError,
   localApiFetch,
   parseLocalChannelShorts,
+  parseLocalChannelVideos,
   parseLocalPlaylistVideos
 } from './api/local'
 import { parseInRequestLanguage } from './youtube-text'
@@ -55,6 +56,8 @@ import {
   collectResolvedNonPremiereVideoIds,
   mergeSubscriptionShortThumbnails,
   mergeUpcomingSubscriptionFeedPublished,
+  appendUploadsUntilCached,
+  hasSubscriptionUploadsGap,
   reconcileFetchedSubscriptionEntries
 } from './subscription-entries'
 import { mapConcurrently } from './concurrent-map'
@@ -1302,6 +1305,7 @@ async function refreshSubscriptionVideosFromRemoteUnlocked({
       if (videos != null) {
         activeRefresh.errors.delete(channel.id)
         const previousCache = store.getters.getVideoCache[channel.id]
+        videos = await fillSubscriptionVideosGap(channel, videos, previousCache?.videos, backend)
         // New entries are recognized by their position before cached ones,
         // so the collaborations that follow the uploads are left out
         videos = reconcileFetchedSubscriptionEntries(
@@ -1346,6 +1350,56 @@ async function refreshSubscriptionVideosFromRemoteUnlocked({
     return []
   } finally {
     store.commit('setSubscriptionFeedRefreshInProgress', false)
+  }
+}
+
+/** The most pages of a channel's uploads that one refresh loads to fill a gap. */
+const UPLOADS_GAP_MAX_PAGES = 20
+
+/**
+ * The fetched uploads, with the ones posted between them and the cached
+ * uploads when the fetch did not reach back to those, see
+ * `hasSubscriptionUploadsGap`. They come from the next pages of the channel's
+ * Videos tab, as on the channel page. A failure keeps the fetched uploads.
+ * @param {{ id: string, name?: string }} channel
+ * @param {object[]} videos
+ * @param {object[] | null | undefined} cached
+ * @param {string} backend
+ */
+async function fillSubscriptionVideosGap(channel, videos, cached, backend) {
+  if (!hasSubscriptionUploadsGap(videos, cached)) return videos
+  const uploads = cached.filter(video => video.isCollaboration !== true)
+  const signal = activeRefresh?.controller.signal
+  try {
+    if (process.env.SUPPORTS_LOCAL_API && !usesInvidiousApi(backend)) {
+      const result = await getLocalChannel(channel.id, signal)
+      if (!result || result.alert) return videos
+      let tab = null
+      return await appendUploadsUntilCached(videos, uploads, async () => {
+        if (isRefreshCancelled()) return null
+        if (tab === null) {
+          tab = await result.getVideos()
+        } else if (tab.has_continuation) {
+          tab = await tab.getContinuation()
+        } else {
+          return null
+        }
+        const page = tab
+        return parseInRequestLanguage(page, () => parseLocalChannelVideos(page.videos, channel.id, channel.name))
+      }, UPLOADS_GAP_MAX_PAGES)
+    }
+    let continuation
+    let ended = false
+    return await appendUploadsUntilCached(videos, uploads, async () => {
+      if (ended || isRefreshCancelled()) return null
+      const response = await getInvidiousChannelVideos(channel.id, 'newest', continuation, { signal })
+      continuation = response.continuation
+      ended = !continuation
+      return response.videos
+    }, UPLOADS_GAP_MAX_PAGES)
+  } catch (error) {
+    console.error('Could not load the uploads between the cached and fetched ones', channel.id, error)
+    return videos
   }
 }
 

@@ -318,13 +318,14 @@ test('a collaboration check is stored with its time, survives uploads writes fro
   const otherWindow = { channelId: 'channel', field: 'videos', entries: [{ videoId: 'other-upload' }, upload], timestamp: new Date(2500) }
   await Cache.updateFeeds([otherWindow])
   const kept = ['other-upload', 'upload', 'collaboration']
-  assert.deepEqual((await db.subscriptionCache.findOneAsync({ _id: 'channel' })).videos.map(video => video.videoId), kept)
+  // The upload that the other window's refresh no longer returns stays cached
+  assert.deepEqual((await db.subscriptionCache.findOneAsync({ _id: 'channel' })).videos.map(video => video.videoId), [...kept, 'new-upload'])
   assert.deepEqual(otherWindow.entries.map(video => video.videoId), kept, 'the other windows are sent the stored collaborations')
   // A premiere poll updates the state of a stored collaboration
   const live = { videoId: 'collaboration', isCollaboration: true, liveNow: true }
   await Cache.updateFeeds([{ ...otherWindow, entries: [...otherWindow.entries.slice(0, 2), live, { videoId: 'unknown', isCollaboration: true }] }])
   assert.deepEqual((await db.subscriptionCache.findOneAsync({ _id: 'channel' })).videos.map(video => [video.videoId, video.liveNow]),
-    [['other-upload', undefined], ['upload', undefined], ['collaboration', true]])
+    [['other-upload', undefined], ['upload', undefined], ['collaboration', true], ['new-upload', undefined]])
   // Another window's earlier check arrives late
   assert.deepEqual(structuredClone(await Cache.updateFeeds([{ ...otherWindow, entries: [], collaborationsCheckedAt: checkedAt - 1 }])), [false])
   assert.equal((await db.subscriptionCache.findOneAsync({ _id: 'channel' })).collaborationsCheckedAt, checkedAt)
@@ -748,3 +749,47 @@ for (const [name, partialCache] of [
     assert.deepEqual(writes, [])
   })
 }
+
+test('a refresh keeps the cached videos it no longer returns, updates the returned ones, and drops streams that became videos', async () => {
+  const db = { subscriptionCache: new Datastore({ inMemoryOnly: true }) }
+  const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
+  const older = { videoId: 'older', title: 'Older', published: 1000, isNewInSubscriptionFeed: false }
+  const premiere = { videoId: 'premiere', title: 'Premiere', isUpcoming: true, isNewInSubscriptionFeed: true }
+  await Cache.updateFeeds([
+    { channelId: 'channel', field: 'videos', entries: [{ videoId: 'middle', title: 'Old title', published: 2000, isNewInSubscriptionFeed: true }, older], timestamp: new Date(1000) },
+    { channelId: 'channel', field: 'liveStreams', entries: [premiere], timestamp: new Date(1000) },
+  ])
+  // The next refresh returns only the newest uploads, including the finished premiere
+  await Cache.updateFeeds([{
+    channelId: 'channel',
+    field: 'videos',
+    entries: [
+      { videoId: 'premiere', title: 'Premiere', published: 4000, isNewInSubscriptionFeed: true },
+      { videoId: 'newest', published: 3000, isNewInSubscriptionFeed: true },
+      { videoId: 'middle', title: 'New title', published: 2000, isNewInSubscriptionFeed: true },
+    ],
+    timestamp: new Date(2000),
+  }])
+  let stored = await db.subscriptionCache.findOneAsync({ _id: 'channel' })
+  assert.deepEqual(stored.videos.map(video => [video.videoId, video.title]),
+    [['premiere', 'Premiere'], ['newest', undefined], ['middle', 'New title'], ['older', 'Older']])
+  assert.equal(stored.videos.at(-1).isNewInSubscriptionFeed, false, 'a kept video keeps its seen state')
+  assert.deepEqual(stored.liveStreams, [], 'a premiere that became a video is listed once')
+  // A Live refresh that still returns old streams does not bring the finished one back from the cache
+  await Cache.updateFeeds([{ channelId: 'channel', field: 'liveStreams', entries: [{ videoId: 'stream', published: 500 }], timestamp: new Date(3000) }])
+  stored = await db.subscriptionCache.findOneAsync({ _id: 'channel' })
+  assert.deepEqual(stored.liveStreams.map(video => video.videoId), ['stream'])
+
+  // The store keeps the same entries
+  const context = vm.createContext({ console, toRaw, ...feedState })
+  vm.runInContext(moduleSource, context)
+  const { mutations, state } = context.cacheModule
+  mutations.updateVideoCacheByChannel(state, { channelId: 'channel', entries: [older], timestamp: new Date(1000) })
+  mutations.updateLiveCacheByChannel(state, { channelId: 'channel', entries: [premiere], timestamp: new Date(1000) })
+  mutations.updateVideoCacheByChannel(state, { channelId: 'channel', entries: [{ videoId: 'premiere', published: 4000 }], timestamp: new Date(2000) })
+  assert.deepEqual(state.videoCache.channel.videos.map(video => video.videoId), ['premiere', 'older'])
+  assert.deepEqual(state.liveCache.channel.videos, [])
+  mutations.updateShortsCacheByChannel(state, { channelId: 'channel', entries: [{ videoId: 'short-1', published: 1 }], timestamp: new Date(1000) })
+  mutations.updateShortsCacheByChannel(state, { channelId: 'channel', entries: [{ videoId: 'short-2', published: 2 }], timestamp: new Date(2000) })
+  assert.deepEqual(state.shortsCache.channel.videos.map(video => video.videoId), ['short-2', 'short-1'])
+})

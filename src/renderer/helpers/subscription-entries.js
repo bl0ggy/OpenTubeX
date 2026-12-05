@@ -420,3 +420,52 @@ export function keepCachedSubscriptionCollaborations(videos, previousVideos, { i
   const videoIds = new Set(videos.map(video => video.videoId))
   return videos.concat(previousVideos.filter(video => video.isCollaboration === true && !videoIds.has(video.videoId)))
 }
+
+/**
+ * Whether more uploads were posted since the previous refresh than a fetch
+ * returns: the channel has cached uploads, and none of them is among the
+ * fetched ones. The uploads between the two lists are then missing, and the
+ * next pages of the channel's uploads have them, see `fillSubscriptionVideosGap`.
+ * Collaborations are not uploads of the channel and are left out.
+ * @param {object[] | null | undefined} fetched
+ * @param {object[] | null | undefined} cached
+ */
+export function hasSubscriptionUploadsGap(fetched, cached) {
+  if (!Array.isArray(fetched) || fetched.length === 0 || !Array.isArray(cached)) return false
+  const cachedIds = new Set(cached
+    .filter(entry => entry?.isCollaboration !== true && typeof entry?.videoId === 'string')
+    .map(entry => entry.videoId))
+  if (cachedIds.size === 0) return false
+  return !fetched.some(entry => cachedIds.has(entry?.videoId))
+}
+
+/**
+ * The fetched uploads with the next pages' uploads appended, up to and
+ * excluding the first one that is cached. Without a cached upload, the
+ * pages are followed until `maxPages`, or until a page is older than every
+ * cached upload, as its publish times tell.
+ * @param {object[]} fetched
+ * @param {object[]} cached
+ * @param {() => Promise<object[] | null>} nextPage The next page's uploads, or null at the end
+ * @param {number} maxPages
+ */
+export async function appendUploadsUntilCached(fetched, cached, nextPage, maxPages) {
+  const cachedIds = new Set(cached.map(entry => entry?.videoId))
+  const newestCached = Math.max(...cached.map(entry => Number(entry?.published)).filter(Number.isFinite))
+  const ids = new Set(fetched.map(entry => entry?.videoId))
+  const result = [...fetched]
+  for (let page = 0; page < maxPages; page++) {
+    const videos = await nextPage()
+    if (!Array.isArray(videos) || videos.length === 0) break
+    const known = videos.findIndex(video => cachedIds.has(video?.videoId))
+    for (const video of known === -1 ? videos : videos.slice(0, known)) {
+      if (ids.has(video?.videoId)) continue
+      ids.add(video?.videoId)
+      result.push(video)
+    }
+    if (known !== -1) break
+    const oldest = Math.min(...videos.map(video => Number(video?.published)).filter(Number.isFinite))
+    if (Number.isFinite(newestCached) && oldest < newestCached) break
+  }
+  return result
+}

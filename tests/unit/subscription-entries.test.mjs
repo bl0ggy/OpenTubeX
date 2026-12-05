@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
+  appendUploadsUntilCached,
   applyRssPremiereVerdict,
+  hasSubscriptionUploadsGap,
   collectResolvedNonPremiereVideoIds,
   ensureUpcomingSubscriptionFeedPublished,
   ensureSubscriptionFeedEntryState,
@@ -482,4 +484,30 @@ test('cache writes without collaborations keep the cached ones, and drop them on
   assert.deepEqual(keepCachedSubscriptionCollaborations([upload, fresh], [upload, collaboration], { include: true, fetched: true }), [upload, fresh])
   assert.deepEqual(keepCachedSubscriptionCollaborations([upload], [upload, collaboration], { include: true, fetched: true }), [upload], 'a fetch without collaborations clears them')
   assert.deepEqual(keepCachedSubscriptionCollaborations([upload, fresh], [upload, collaboration], { include: false, fetched: true }), [upload])
+})
+
+test('a refresh that shares no upload with the cache loads the next pages until it reaches a cached one', async () => {
+  const cached = [{ videoId: 'cached', published: 1000 }, { videoId: 'collaboration', isCollaboration: true }]
+  const fetched = [{ videoId: 'new-1', published: 5000 }, { videoId: 'new-2', published: 4000 }]
+  assert.equal(hasSubscriptionUploadsGap(fetched, cached), true)
+  assert.equal(hasSubscriptionUploadsGap([...fetched, cached[0]], cached), false)
+  assert.equal(hasSubscriptionUploadsGap([{ videoId: 'collaboration' }], cached), true, 'a collaboration is not a cached upload')
+  assert.equal(hasSubscriptionUploadsGap(fetched, []), false, 'a channel without cached uploads has no gap')
+
+  const pages = [
+    [...fetched, { videoId: 'new-3', published: 3000 }],
+    [{ videoId: 'new-4', published: 2000 }, cached[0], { videoId: 'old', published: 500 }],
+    [{ videoId: 'never-loaded' }],
+  ]
+  let loaded = 0
+  const filled = await appendUploadsUntilCached(fetched, cached, async () => pages[loaded++] ?? null, 20)
+  assert.deepEqual(filled.map(video => video.videoId), ['new-1', 'new-2', 'new-3', 'new-4'])
+  assert.equal(loaded, 2)
+
+  // Without a cached upload in the pages, a page older than the cache ends the search
+  loaded = 0
+  const deleted = [[{ videoId: 'new-3', published: 3000 }], [{ videoId: 'older', published: 900 }], [{ videoId: 'never-loaded' }]]
+  const result = await appendUploadsUntilCached(fetched, cached, async () => deleted[loaded++] ?? null, 20)
+  assert.deepEqual(result.map(video => video.videoId), ['new-1', 'new-2', 'new-3', 'older'])
+  assert.equal(loaded, 2)
 })

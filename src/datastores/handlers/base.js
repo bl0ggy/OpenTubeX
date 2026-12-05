@@ -16,7 +16,7 @@ import { createSyncSnapshotStore } from '../syncSnapshotStore.js'
 import { createIdQuery } from '../idQuery'
 import { SEEN_VIDEO_MARKS, keepsSeenVideoMark } from '../../subscriptionSeenVideos'
 import { applySeenMarkChanges, hasSeenMarkChanges, indexSeenMarks, latestSeenMarkTimestamp, planSeenMarkChanges } from '../../seenMarks'
-import { isOlderCollaborationCheck, keepStoredSubscriptionCollaborations, preserveSubscriptionSeenEntries, subscriptionFeedField } from '../../subscriptionFeedState'
+import { finishedLiveStreamIds, isOlderCollaborationCheck, keepStoredSubscriptionCollaborations, keepsSubscriptionFeedEntries, mergeSubscriptionFeedEntries, preserveSubscriptionSeenEntries, subscriptionFeedField, withoutFinishedLiveStreams } from '../../subscriptionFeedState'
 import { SEEN_POST_MARKS } from '../../subscriptionSeenPosts'
 import { RSS_FEED_SEEN_ITEM_MARKS, createRssFeedSeenMarks } from '../../renderer/helpers/rssFeedSeenItems'
 import { addChannelWatchTime, normalizeChannelWatchTimes, normalizeWatchTimeSource } from '../../renderer/helpers/watchStatsChannels'
@@ -1908,13 +1908,20 @@ class SubscriptionCache {
           update.entries = keepStoredSubscriptionCollaborations(update.entries, current?.videos)
         }
         replacements.push({ channelId, field, previous: current?.[field], previousTimestamp: current?.[timestampField], entries: update.entries })
-        documents.set(channelId, {
+        const document = {
           ...current,
           _id: channelId,
-          [field]: preserveSubscriptionSeenEntries(update.entries, current?.[field], field === 'communityPosts' ? 'postId' : 'videoId'),
+          [field]: keepsSubscriptionFeedEntries(field)
+            ? mergeSubscriptionFeedEntries(update.entries, current?.[field], 'videoId',
+                field === 'liveStreams' ? finishedLiveStreamIds(current?.videos) : undefined)
+            : preserveSubscriptionSeenEntries(update.entries, current?.[field], 'postId'),
           [timestampField]: timestamp,
           ...(collaborationsCheckedAt !== undefined ? { collaborationsCheckedAt } : {}),
-        })
+        }
+        if (field === 'videos' && document.liveStreams !== undefined) {
+          document.liveStreams = withoutFinishedLiveStreams(document.liveStreams, document.videos)
+        }
+        documents.set(channelId, document)
         changed.add(channelId)
         applied.push(true)
       }

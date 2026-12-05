@@ -125,6 +125,92 @@ export function preserveSubscriptionSeenEntries(entries, previousEntries, idKey 
   return changed ? merged : entries
 }
 
+/** Feeds whose fetched entries are merged into the cache instead of replacing it. */
+const KEPT_FEED_FIELDS = new Set(['videos', 'shorts', 'liveStreams'])
+
+/**
+ * Whether a channel's cached `field` keeps the entries that a refresh no
+ * longer returns, see {@link mergeSubscriptionFeedEntries}.
+ * @param {string} field A subscription cache feed field
+ */
+export function keepsSubscriptionFeedEntries(field) {
+  return KEPT_FEED_FIELDS.has(field)
+}
+
+/**
+ * Entries sorted newest first by `published`. Entries without a publish
+ * time, such as upcoming premieres, stay first. The sort is stable.
+ * @template {Record<string, any>} T
+ * @param {T[]} entries
+ * @returns {T[]}
+ */
+function sortByPublished(entries) {
+  const time = entry => {
+    const value = entry.published instanceof Date ? entry.published.getTime() : Number(entry.published)
+    return Number.isFinite(value) ? value : Infinity
+  }
+  return entries
+    .map((entry, index) => ({ entry, index, time: time(entry) }))
+    .sort((a, b) => (b.time - a.time) || (a.index - b.index))
+    .map(({ entry }) => entry)
+}
+
+/**
+ * The cached feed after a refresh: the fetched `entries`, with the seen state
+ * of `previousEntries` (see {@link preserveSubscriptionSeenEntries}), plus the
+ * previous entries that the refresh no longer returns, newest first. A refresh
+ * returns only a channel's latest uploads, so older ones stay listed until
+ * the channel is unsubscribed. Collaborations are not kept. Entries listed in `movedIds` moved to another
+ * feed and are not kept.
+ * @param {object[]} entries
+ * @param {object[] | undefined} previousEntries
+ * @param {string} [idKey]
+ * @param {Set<string>} [movedIds]
+ */
+export function mergeSubscriptionFeedEntries(entries, previousEntries, idKey = 'videoId', movedIds = undefined) {
+  const fresh = preserveSubscriptionSeenEntries(entries, previousEntries, idKey)
+  if (!Array.isArray(entries) || !Array.isArray(previousEntries) || previousEntries.length === 0) return fresh
+  const freshIds = new Set(fresh.map(entry => entry?.[idKey]))
+  const kept = previousEntries.filter(entry => entry !== null && typeof entry === 'object' &&
+    typeof entry[idKey] === 'string' && entry[idKey].length > 0 &&
+    // Collaborations follow their own check and setting, see keepStoredSubscriptionCollaborations
+    entry.isCollaboration !== true &&
+    !freshIds.has(entry[idKey]) && !movedIds?.has(entry[idKey]))
+  if (kept.length === 0) return fresh
+  return sortByPublished([...fresh, ...kept])
+}
+
+/**
+ * The IDs of `videos` entries that are regular videos now, not live or
+ * upcoming. A premiere or stream with one of these IDs has become a video, so
+ * the Live feed stops listing it.
+ * @param {object[] | null | undefined} videos
+ * @returns {Set<string>}
+ */
+export function finishedLiveStreamIds(videos) {
+  if (!Array.isArray(videos)) return new Set()
+  return new Set(videos
+    .filter(video => typeof video?.videoId === 'string' && video.isUpcoming !== true &&
+      video.liveNow !== true && video.isLive !== true)
+    .map(video => video.videoId))
+}
+
+/**
+ * The Live feed without the streams that became videos, see
+ * {@link finishedLiveStreamIds}. Returns `liveStreams` itself when nothing moved.
+ * @param {object[] | null | undefined} liveStreams
+ * @param {object[] | null | undefined} videos
+ */
+export function withoutFinishedLiveStreams(liveStreams, videos) {
+  if (!Array.isArray(liveStreams) || liveStreams.length === 0) return liveStreams
+  const finished = finishedLiveStreamIds(videos)
+  if (finished.size === 0) return liveStreams
+  // A regular video does not become live again, so its cached Live entry,
+  // which may still say upcoming or live, is out of date.
+  const remaining = liveStreams.filter(entry => !finished.has(entry?.videoId))
+  return remaining.length === liveStreams.length ? liveStreams : remaining
+}
+
 /**
  * The uploads of `entries` with the collaborations of `storedEntries`. A
  * channel's collaborations are found by their own check, so a videos write
