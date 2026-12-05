@@ -21,7 +21,6 @@ import {
   parseWatchHistoryPage,
   parseWatchHistoryUrl,
   parseWatchTimeUrl,
-  tileResumePercent,
   pollVoteParams,
   postRatingParams,
   updateCommentParams
@@ -695,7 +694,7 @@ test('only YouTube requests get the TV user agent, and the marker never leaves t
   }
 })
 
-test('reads the watch-time ping URL and the progress bar of a history tile', () => {
+test('only uses the watch-time URL of a playable TV player response', () => {
   const tracking = {
     videostatsPlaybackUrl: { baseUrl: 'https://s.youtube.com/api/stats/playback?docid=video000001' },
     videostatsWatchtimeUrl: { baseUrl: 'https://s.youtube.com/api/stats/watchtime?docid=video000001' },
@@ -703,12 +702,4 @@ test('reads the watch-time ping URL and the progress bar of a history tile', () 
   assert.equal(parseWatchTimeUrl({ playabilityStatus: { status: 'OK' }, playbackTracking: tracking }), tracking.videostatsWatchtimeUrl.baseUrl)
   assert.equal(parseWatchTimeUrl({ playabilityStatus: { status: 'OK' }, playbackTracking: { videostatsWatchtimeUrl: { baseUrl: 'http://example.com/' } } }), null)
   assert.equal(parseWatchTimeUrl({ playabilityStatus: { status: 'LOGIN_REQUIRED' }, playbackTracking: tracking }), null)
-
-  const overlays = thumbnailOverlays => ({ header: { tileHeaderRenderer: { thumbnailOverlays } } })
-  assert.equal(tileResumePercent(overlays([
-    { thumbnailOverlayTimeStatusRenderer: { text: { simpleText: '1:05' } } },
-    { thumbnailOverlayResumePlaybackRenderer: { percentDurationWatched: 42 } },
-  ])), 42)
-  assert.equal(tileResumePercent(overlays([])), null)
-  assert.equal(tileResumePercent(undefined), null)
 })

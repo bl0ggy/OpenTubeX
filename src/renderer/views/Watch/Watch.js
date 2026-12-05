@@ -79,6 +79,7 @@ import { markVideoNotificationsRead, removeDownloadNotifications, withThumbnail 
 import { markWatchedThreadOpened } from '../../helpers/commentReplyNotifications'
 import { getYouTubeChannelKey, isSignedInToYouTube, supportsYouTubeAccount } from '../../helpers/youtube-account-state'
 import { addToYouTubeWatchHistory } from '../../helpers/api/youtube-account'
+import { YouTubeWatchTimeTracker } from '../../helpers/youTubeWatchTime'
 import { DOWNLOADED_MEDIA_MIME_TYPES } from '../../../constants'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
 import { downloadWatchRoute, isPlayableDownloadFile, watchRouteForVideo } from '../../helpers/downloadPlayback'
@@ -1772,6 +1773,7 @@ export default defineComponent({
       if (!available) this.showDownloadPrompt = false
     },
     videoId(videoId) {
+      this.youTubeWatchTime.finish()
       this.loadHistoryEntry(videoId)
       // Letting a video finish covers only the playback the limit interrupted
       this.wellbeingFinishing = false
@@ -1982,6 +1984,8 @@ export default defineComponent({
     },
   },
   created: function () {
+    // Sends the watch position to the signed-in YouTube account
+    this.youTubeWatchTime = new YouTubeWatchTimeTracker()
     /** @type {ReturnType<typeof createPlaybackStartGate> | null} */
     this.playbackStartGate = null
     /** @type {Promise<void> | null} */
@@ -2108,6 +2112,7 @@ export default defineComponent({
     // A load still in progress must not go on after the tab closes, and a
     // player still waiting for its turn must leave the queue
     this.videoLoadGeneration++
+    this.youTubeWatchTime.finish()
     this.backgroundPlaybackTurnController?.abort()
     this.playbackStartGate?.cancel()
     this.releasePlaybackStartup?.()
@@ -5744,6 +5749,7 @@ export default defineComponent({
     handleTimeUpdate: function (currentSeconds, fromChromecast = false) {
       if (this.videoId !== this.tabRoute.params.id) return
       if (this.chromecastActive && !fromChromecast) return
+      this.youTubeWatchTime.tick(currentSeconds)
       // Once the refreshed stream has actually played a stretch of content it
       // has proven itself, so refill the budget: a later, unrelated SABR
       // failure gets its own refetch instead of dropping straight to legacy
@@ -6225,6 +6231,7 @@ export default defineComponent({
     },
     handleVideoPause() {
       this.videoPlaying = false
+      if (!this.playerTeardownInProgress) this.youTubeWatchTime.pause(this.$refs.player?.getCurrentTime() ?? NaN)
       this.recommendationPlaybackSample = null
       // A paused video won't produce playback ticks, so release any held late metadata now.
       if (!this.isLoading && !this.playerTeardownInProgress && this.preparingVideoLoadGeneration === null && this.videoPlayerLoaded) {
@@ -6283,7 +6290,15 @@ export default defineComponent({
         return
       }
       this.youTubeHistoryKey = key
-      addToYouTubeWatchHistory(this.videoId).catch(error => {
+      const videoId = this.videoId
+      addToYouTubeWatchHistory(videoId).then(reporter => {
+        // Another video or channel may have taken over while this ran
+        if (!reporter || this.youTubeHistoryKey !== key || this.videoId !== videoId) return
+        this.youTubeWatchTime.start(videoId, reporter, {
+          playing: this.videoPlaying,
+          position: this.$refs.player?.getCurrentTime() ?? 0,
+        })
+      }).catch(error => {
         console.error('Could not add the video to the YouTube watch history', error)
         // Playing again retries.
         if (this.youTubeHistoryKey === key) this.youTubeHistoryKey = null
@@ -6328,6 +6343,7 @@ export default defineComponent({
       if (this.blockPlaybackForWellbeing()) return
       this.$store.commit('markWellbeingPlay', Date.now())
       this.dropQueuedCopyOfCurrentVideo()
+      this.youTubeWatchTime.play()
       this.addToYouTubeWatchHistory()
       // A background tab's brief autoplay attempt is not watching. Opening the
       // video already marked its news read; each play also catches news that
@@ -6354,6 +6370,7 @@ export default defineComponent({
       this.skipNextPlaybackTick = true
       this.waitingForPlaylistContinuation = false
       this.liveChatSeekRequest = { seconds: this.$refs.player.getCurrentTime() }
+      this.youTubeWatchTime.seek(this.liveChatSeekRequest.seconds)
 
       if (!this.customShortsPlayerActive) {
         return

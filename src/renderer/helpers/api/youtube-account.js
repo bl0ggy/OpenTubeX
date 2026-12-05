@@ -909,79 +909,13 @@ function trackingPingUrl(trackingUrl, params) {
 }
 
 /**
- * Prototype for sending the watch position to YouTube, see plan part 1.
- * YouTube does not document the watch-time ping, so this checks whether
- * the TV client's ping moves the position YouTube keeps: it starts a
- * playback like `addToYouTubeWatchHistory`, reports `positionSeconds` as
- * watched and paused there, and reads the red progress bar of the video in
- * the account's history before and after. Development builds expose it as
- * `window.probeYouTubeWatchTime(videoId, positionSeconds)`.
+ * Adds the video to the account's YouTube watch history, as YouTube's apps do
+ * when playback starts.
  * @param {string} videoId
- * @param {number} positionSeconds
- * @returns {Promise<{ before: number | null, after: number | null, expected: number, status: number }>}
+ * @returns {Promise<import('../youTubeWatchTime.js').WatchTimeReporter | null>}
+ *   sends this playback's watch position, which YouTube keeps as the video's
+ *   progress bar, or null if YouTube offered no way to
  */
-export async function probeYouTubeWatchTime(videoId, positionSeconds) {
-  const account = getAccount()
-  const pageId = account?.pageId ?? null
-  signatureTimestamp ??= getLocalSignatureTimestamp().catch(error => {
-    signatureTimestamp = null
-    throw error
-  })
-  const timestamp = await signatureTimestamp
-
-  // The history page needs the TV client, and the pings the Tizen one, as for
-  // `getYouTubeWatchHistory` and `addToYouTubeWatchHistory`.
-  const readPercent = () => withAccount(async innertube => {
-    const page = await browse(innertube, { browseId: 'FEhistory' }, parseWatchHistoryPage)
-    return page.videos.find(video => video.videoId === videoId)?.percentWatched ?? null
-  }, { account })
-  const before = await readPercent()
-
-  const result = await withAccount(async innertube => {
-    const data = await requestPlayer(innertube, videoId, timestamp)
-    const playbackUrl = parseWatchHistoryUrl(data)
-    const watchTimeUrl = parseWatchTimeUrl(data)
-    if (!playbackUrl || !watchTimeUrl) throw new Error(`YouTube returned no tracking URLs: ${data?.playabilityStatus?.status}`)
-    const lengthSeconds = Number(data.videoDetails?.lengthSeconds)
-    if (!(lengthSeconds > 0)) throw new Error('YouTube returned no video length')
-    const position = Math.max(0, Math.min(positionSeconds, lengthSeconds)).toFixed(3)
-
-    const headers = {
-      Authorization: `Bearer ${innertube.session.oauth.oauth2_tokens.access_token}`,
-      ...(pageId ? { 'X-Goog-PageId': pageId } : {})
-    }
-    const cpn = createPlaybackNonce()
-    throwIfSignedOut(account)
-    const started = await localApiFetch(trackingPingUrl(playbackUrl, { cpn, fmt: '251', rtn: '0', rt: '0' }), { headers })
-    if (!started.ok) throw new Error(`The playback ping failed: ${started.status}`)
-    // One segment from the start to the position, then paused there, as the
-    // apps report a playback that stopped. `final` ends the playback.
-    const watched = await localApiFetch(trackingPingUrl(watchTimeUrl, {
-      cpn,
-      fmt: '251',
-      cmt: position,
-      st: '0.000',
-      et: position,
-      len: lengthSeconds.toFixed(3),
-      state: 'paused',
-      rt: position,
-      rtn: position,
-      lact: '1',
-      final: '1',
-    }), { headers })
-
-    return { expected: Math.round(Number(position) / lengthSeconds * 100), status: watched.status }
-  }, { userAgent: 'tizen', account, client: TIZEN_CLIENT })
-
-  // YouTube stores the position a moment after the ping.
-  await new Promise(resolve => setTimeout(resolve, 5000))
-  return { before, after: await readPercent(), ...result }
-}
-
-if (process.env.NODE_ENV === 'development' && typeof window !== 'undefined') {
-  window.probeYouTubeWatchTime = probeYouTubeWatchTime
-}
-
 export async function addToYouTubeWatchHistory(videoId) {
   // The history belongs to the channel that started playback, even if the
   // user switches channels while this runs.
@@ -995,7 +929,7 @@ export async function addToYouTubeWatchHistory(videoId) {
   })
   const timestamp = await signatureTimestamp
 
-  await withAccount(async innertube => {
+  return await withAccount(async innertube => {
     const data = await requestPlayer(innertube, videoId, timestamp)
     const trackingUrl = parseWatchHistoryUrl(data)
     if (!trackingUrl) {
@@ -1003,12 +937,14 @@ export async function addToYouTubeWatchHistory(videoId) {
       throw new Error(`YouTube did not return a watch history URL: ${data?.playabilityStatus?.status}`)
     }
 
-    const url = trackingPingUrl(trackingUrl, { cpn: createPlaybackNonce(), fmt: '251', rtn: '0', rt: '0' })
+    // The pings of one playback share its nonce
+    const cpn = createPlaybackNonce()
+    const url = trackingPingUrl(trackingUrl, { cpn, fmt: '251', rtn: '0', rt: '0' })
 
     // Signing out or turning history off while the player loaded must not
     // add the video afterwards.
     throwIfSignedOut(account)
-    if (!store.getters.getYouTubeAccountWatchHistory) return
+    if (!store.getters.getYouTubeAccountWatchHistory) return null
     const ping = await localApiFetch(url, {
       headers: {
         Authorization: `Bearer ${innertube.session.oauth.oauth2_tokens.access_token}`,
@@ -1016,5 +952,58 @@ export async function addToYouTubeWatchHistory(videoId) {
       }
     })
     if (!ping.ok) throw new Error(`YouTube did not add the video to the watch history: ${ping.status}`)
+
+    const watchTimeUrl = parseWatchTimeUrl(data)
+    const lengthSeconds = Number(data.videoDetails?.lengthSeconds)
+    if (!watchTimeUrl || !(lengthSeconds > 0)) return null
+    return createWatchTimeReporter({ account, pageId, watchTimeUrl, cpn, lengthSeconds })
   }, { userAgent: 'tizen', account, client: TIZEN_CLIENT })
+}
+
+/**
+ * Sends the watch-time pings of one playback. YouTube does not document
+ * them; they follow its apps: each reports the stretch watched since the
+ * previous one (`st` to `et`) and the position (`cmt`), which YouTube keeps.
+ * Pings go out one at a time, in order.
+ * @param {{ account: any, pageId: string | null, watchTimeUrl: string, cpn: string, lengthSeconds: number }} playback
+ * @returns {import('../youTubeWatchTime.js').WatchTimeReporter}
+ */
+function createWatchTimeReporter({ account, pageId, watchTimeUrl, cpn, lengthSeconds }) {
+  const startedAt = performance.now()
+  let queue = Promise.resolve()
+  const clamp = (/** @type {number} */ seconds) => Math.max(0, Math.min(seconds, lengthSeconds))
+  return ({ start, position, state, final }) => {
+    const send = async () => {
+      const cmt = clamp(position)
+      const elapsed = ((performance.now() - startedAt) / 1000).toFixed(3)
+      await withAccount(async innertube => {
+        // Signing out, switching channels or turning the history off stops the pings
+        throwIfSignedOut(account)
+        if (!store.getters.getYouTubeAccountWatchHistory) return
+        const ping = await localApiFetch(trackingPingUrl(watchTimeUrl, {
+          cpn,
+          fmt: '251',
+          cmt: cmt.toFixed(3),
+          st: clamp(start).toFixed(3),
+          et: cmt.toFixed(3),
+          len: lengthSeconds.toFixed(3),
+          state,
+          rt: elapsed,
+          rtn: elapsed,
+          lact: '1',
+          // YouTube only keeps the position once a playback ends, so a pause
+          // ends it too; playing on continues with the same nonce.
+          ...(final || state === 'paused' ? { final: '1' } : {}),
+        }), {
+          headers: {
+            Authorization: `Bearer ${innertube.session.oauth.oauth2_tokens.access_token}`,
+            ...(pageId ? { 'X-Goog-PageId': pageId } : {})
+          }
+        })
+        if (!ping.ok) throw new Error(`YouTube did not take the watch position: ${ping.status}`)
+      }, { userAgent: 'tizen', account, client: TIZEN_CLIENT })
+    }
+    queue = queue.catch(() => {}).then(send)
+    return queue
+  }
 }
