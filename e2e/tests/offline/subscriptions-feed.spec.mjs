@@ -480,6 +480,9 @@ test.describe('subscriptions feed with upcoming premieres shown', () => {
       const entries = store.getters.getVideoCache[channelId].videos.map(entry => (
         entry.videoId === 'aaaaaaaaaa3' ? { ...entry, videoId: 'premiere-seen-test', isNewInSubscriptionFeed: true } : entry
       ))
+      // Refreshes keep the cached videos they no longer return, so the
+      // channel's cache is replaced to swap the premiere for the legacy one.
+      store.commit('clearCachesForManyChannels', [channelId])
       store.commit('updateVideoCacheByChannel', { channelId, entries })
     }, CHANNEL_A)
     await goTo(page, 'subscriptions')
