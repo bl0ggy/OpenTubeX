@@ -9,9 +9,13 @@ export const NAVIGATION_ITEM_DEFINITIONS = Object.freeze([
   { id: 'stats', labelKey: 'Stats.Stats', icon: ['fas', 'chart-line'] },
   { id: 'twitch', labelKey: 'Twitch Page.Twitch', icon: ['fab', 'twitch'], requiresYtDlp: true },
   { id: 'notes', labelKey: 'Timestamp Notes.Notes', icon: ['fas', 'note-sticky'] },
+  // Off until chosen in the navigation settings, so the bars keep their space
+  { id: 'subscriptions/hidden', labelKey: 'Subscriptions.Hidden Videos.Hidden Videos', icon: ['fas', 'eye-slash'], shownByDefault: false },
 ].map(Object.freeze))
 
-export const DEFAULT_NAVIGATION_ITEMS = Object.freeze(NAVIGATION_ITEM_DEFINITIONS.map(({ id }) => id))
+export const DEFAULT_NAVIGATION_ITEMS = Object.freeze(NAVIGATION_ITEM_DEFINITIONS
+  .filter(({ shownByDefault }) => shownByDefault !== false)
+  .map(({ id }) => id))
 
 const NAVIGATION_ITEM_IDS = new Set(NAVIGATION_ITEM_DEFINITIONS.map(({ id }) => id))
 

@@ -326,6 +326,20 @@ Subscriptions:
     Content Tabs: Ivinelloù endalc'had ar savennoù
     Unfollow: Paouez da heuliañ
     Invalid Channel On Platforms: Enankit chomlec'h ur bajenn chadenn war {platforms}.
+  Hidden Videos:
+    Hidden Videos: Videoioù kuzhet
+    Description: Videoioù ho peus dibabet chom hep sellet outo. Ne vint ket diskouezet en ho koumanantoù betek ma vint diskouezet en-dro. Ar roll-mañ a chom war an trevnad-mañ hag a vez lakaet en e gopiennoù gwarez.
+    Empty: N'ho peus kuzhet video ebet
+    Hide: N'am eus ket c'hoant da sellet
+    Unhide: Diskouez
+    Video hidden: Video kuzhet
+    Video unhidden: Video diskouezet en-dro
+    Could not save: N'haller ket enrollañ ar videoioù kuzhet
+  Left to Watch:
+    Left to Watch: Da sellet c'hoazh
+    Count: "Da sellet c'hoazh: {count}"
+    Nothing left: Netra da sellet ken
+    Since: O kontañ abaoe
 Trending:
   Music: Sonerezh
   Load Error: "N'eus ket bet gallet kargañ ar re diouzh ar c'hiz."
@@ -3031,6 +3045,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Krouiñ un ivinell kuzh nevez
   Shortcuts Label: Berradennoù
   Refresh Subscriptions: "Freskaat gwazh ar c'houmanantoù"
+  Hide or Unhide Video: Kuzhat pe diskouez ar video koumanant dibabet
 CommandPalette:
   Title: "Paled arc'hadoù"
   Open: "Digeriñ ar baled arc'hadoù"
@@ -3375,6 +3390,7 @@ Mobile Navigation:
   more: "Muioc'h"
   twitch: "Twitch"
   notes: "Notennoù"
+  subscriptions/hidden: Kuzhet
 
 Installer:
   Create Desktop Shortcut: Krouiñ ur verradenn war ar burev

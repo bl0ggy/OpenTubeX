@@ -326,6 +326,20 @@ Subscriptions:
     Content Tabs: Faner for plattforminnhold
     Unfollow: Slutt å følge
     Invalid Channel On Platforms: Skriv inn adressen til en kanalside på {platforms}.
+  Hidden Videos:
+    Hidden Videos: Skjulte videoer
+    Description: Videoer du har valgt å ikke se. De vises ikke i abonnementene dine før du viser dem igjen. Listen blir på denne enheten og er med i sikkerhetskopiene.
+    Empty: Du har ikke skjult noen videoer
+    Hide: Vil ikke se
+    Unhide: Vis igjen
+    Video hidden: Video skjult
+    Video unhidden: Video vist igjen
+    Could not save: Kunne ikke lagre de skjulte videoene
+  Left to Watch:
+    Left to Watch: Gjenstår å se
+    Count: "Gjenstår å se: {count}"
+    Nothing left: Ingenting igjen å se
+    Since: Teller fra
 Trending:
   Music: Musikk
   Load Error: Populært innhold kunne ikke lastes inn.
@@ -3025,6 +3039,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Opprett en ny inkognitofane
   Shortcuts Label: Snarveier
   Refresh Subscriptions: Oppdater abonnementsstrømmen
+  Hide or Unhide Video: Skjul den valgte abonnementsvideoen, eller vis den igjen
 CommandPalette:
   Title: Kommandopalett
   Open: Åpne kommandopaletten
@@ -3368,6 +3383,7 @@ Mobile Navigation:
   more: "Mer"
   twitch: "Twitch"
   notes: 'Notater'
+  subscriptions/hidden: Skjulte
 
 Installer:
   Create Desktop Shortcut: Opprett en snarvei på skrivebordet

@@ -326,6 +326,20 @@ Subscriptions:
     Content Tabs: 平台内容标签页
     Unfollow: 取消关注
     Invalid Channel On Platforms: 请输入 {platforms} 上的频道页面地址。
+  Hidden Videos:
+    Hidden Videos: 已隐藏的视频
+    Description: 你选择不看的视频。在你重新显示之前，它们不会出现在订阅内容中。此列表保存在本设备上，并包含在其备份中。
+    Empty: 你还没有隐藏任何视频
+    Hide: 不想看
+    Unhide: 重新显示
+    Video hidden: 已隐藏视频
+    Video unhidden: 已重新显示视频
+    Could not save: 无法保存已隐藏的视频
+  Left to Watch:
+    Left to Watch: 待观看
+    Count: 待观看：{count}
+    Nothing left: 没有待观看的视频
+    Since: 计算起始日
 Trending:
   Music: 音乐
   Load Error: 无法加载热门内容。
@@ -3020,6 +3034,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: 新建无痕标签页
   Shortcuts Label: 快捷键
   Refresh Subscriptions: 刷新订阅源
+  Hide or Unhide Video: 隐藏或重新显示所选的订阅视频
 CommandPalette:
   Title: 命令面板
   Open: 打开命令面板
@@ -3364,6 +3379,7 @@ Mobile Navigation:
   more: "更多"
   twitch: "Twitch"
   notes: '笔记'
+  subscriptions/hidden: 已隐藏
 
 Installer:
   Create Desktop Shortcut: 创建桌面快捷方式

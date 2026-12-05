@@ -18,6 +18,7 @@ import { SEEN_VIDEO_MARKS, keepsSeenVideoMark } from '../../subscriptionSeenVide
 import { applySeenMarkChanges, hasSeenMarkChanges, indexSeenMarks, latestSeenMarkTimestamp, planSeenMarkChanges } from '../../seenMarks'
 import { finishedLiveStreamIds, isOlderCollaborationCheck, keepStoredSubscriptionCollaborations, keepsSubscriptionFeedEntries, mergeSubscriptionFeedEntries, preserveSubscriptionSeenEntries, subscriptionFeedField, withoutFinishedLiveStreams } from '../../subscriptionFeedState'
 import { SEEN_POST_MARKS } from '../../subscriptionSeenPosts'
+import { HIDDEN_VIDEO_MARKS, createHiddenVideoMarks } from '../../subscriptionHiddenVideos'
 import { RSS_FEED_SEEN_ITEM_MARKS, createRssFeedSeenMarks } from '../../renderer/helpers/rssFeedSeenItems'
 import { addChannelWatchTime, normalizeChannelWatchTimes, normalizeWatchTimeSource } from '../../renderer/helpers/watchStatsChannels'
 import { mergeBackupHistoryRecord, mergeBackupPlaylist, mergeBackupProfile, mergeImportedProfile, mergeBackupWatchStatsAdjustment, mergeBackupWatchStatsRecord, validateBackupWatchStats, withProfileSeparation } from '../../renderer/helpers/unifiedBackup'
@@ -93,6 +94,27 @@ class Settings {
         if (!Array.isArray(update?.posts)) return update
         const seenAt = Math.max(Date.now(), saved.latest + 1)
         return update.posts.map(post => ({ postId: post?.postId, seenAt }))
+      })
+    })
+  }
+
+  /**
+   * Hides or unhides subscription videos.
+   * @param {{ videos: Record<string, any>[], hidden: boolean } | unknown} update
+   *   videos hidden or unhidden now, or marks to merge, such as restored ones
+   * @param {string | null} [scope] The separate profile whose list this is, or null for the shared one
+   */
+  static mergeHiddenVideos(update, scope = null) {
+    return this.runSeenStateUpdate(async () => {
+      await this._assertSeenMarksScope(scope)
+      return this._mergeSeenMarks(HIDDEN_VIDEO_MARKS, seenMarksSettingId('subscriptionHiddenVideos', scope), (saved) => {
+        if (!Array.isArray(update?.videos)) return update
+        // A later action outdates every earlier one, even with a clock that went back
+        const timestamp = Math.max(Date.now(), saved.latest + 1)
+        const videos = update.hidden === true
+          ? update.videos
+          : update.videos.map(video => ({ ...video, hiddenAt: saved.byId.get(video?.videoId)?.hiddenAt }))
+        return createHiddenVideoMarks(videos, update.hidden === true, timestamp)
       })
     })
   }

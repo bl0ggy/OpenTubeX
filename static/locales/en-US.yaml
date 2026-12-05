@@ -396,6 +396,20 @@ Subscriptions:
   New Since Last Refresh: New since last refresh
   Mark As Seen: Mark As Seen
   Mark All as Seen: Mark all as seen
+  Hidden Videos:
+    Hidden Videos: Hidden Videos
+    Description: Videos you chose not to watch. They stay out of your subscription feeds until you unhide them. This list stays on this device and is included in its backups.
+    Empty: You have not hidden any videos
+    Hide: Don't Want to Watch
+    Unhide: Unhide
+    Video hidden: Video hidden
+    Video unhidden: Video unhidden
+    Could not save: Could not save your hidden videos
+  Left to Watch:
+    Left to Watch: Left to watch
+    Count: 'Left to watch: {count}'
+    Nothing left: Nothing left to watch
+    Since: Counting since
   No New Content: There is no new content.
   New Content Tabs: New content tabs
   Show Tabbed View: Show tabbed view
@@ -4336,6 +4350,7 @@ KeyboardShortcutPrompt:
   Refresh Subscriptions: Refresh the subscriptions feed
   Refresh: Refresh feed with latest content
   Mark Seen or Watched: Mark the focused item as seen, or toggle whether it is watched
+  Hide or Unhide Video: Hide the focused subscription video, or unhide it
   Find in Page: Find text on the current page
   Find Next Match: Jump to the next match
   Find Previous Match: Jump to the previous match
@@ -4726,6 +4741,7 @@ Mobile Navigation:
   stats: "Stats"
   twitch: "Twitch"
   notes: "Notes"
+  subscriptions/hidden: "Hidden"
   more: "More"
 
 Installer:

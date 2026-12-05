@@ -356,6 +356,20 @@ Subscriptions:
     Content Tabs: Zavihki vsebine platform
     Unfollow: Prenehaj spremljati
     Invalid Channel On Platforms: Vnesite naslov strani kanala na {platforms}.
+  Hidden Videos:
+    Hidden Videos: Skriti videoposnetki
+    Description: Videoposnetki, ki jih ne želite gledati. Ne prikazujejo se v naročninah, dokler jih znova ne prikažete. Ta seznam ostane v tej napravi in je vključen v njene varnostne kopije.
+    Empty: Niste skrili nobenega videoposnetka
+    Hide: Ne želim gledati
+    Unhide: Prikaži
+    Video hidden: Videoposnetek skrit
+    Video unhidden: Videoposnetek znova prikazan
+    Could not save: Skritih videoposnetkov ni bilo mogoče shraniti
+  Left to Watch:
+    Left to Watch: Za ogled
+    Count: "Za ogled: {count}"
+    Nothing left: Nič ni ostalo za ogled
+    Since: Šteto od
 Trending:
   Music: Glasba
   Trending Tabs: Zavihki priljubljene vsebine
@@ -3620,6 +3634,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Ustvari nov zavihek brez beleženja zgodovine
   Shortcuts Label: Bližnjice
   Refresh Subscriptions: Osveži vir naročnin
+  Hide or Unhide Video: Skrij ali znova prikaži izbrani videoposnetek naročnine
 CommandPalette:
   Title: Paleta ukazov
   Open: Odpri paleto ukazov
@@ -3950,6 +3965,7 @@ Mobile Navigation:
   more: "Več"
   twitch: "Twitch"
   notes: 'Opombe'
+  subscriptions/hidden: Skriti
 
 Installer:
   Create Desktop Shortcut: Ustvari bližnjico na namizju

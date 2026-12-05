@@ -40,6 +40,18 @@ export function isTileMarkShortcut(event) {
     matchesKeyboardShortcut(event, KeyboardShortcuts.APP.SITUATIONAL.MARK_SEEN_OR_WATCHED)
 }
 
+/**
+ * Whether the event should hide the subscription video that has focus
+ * ("Don't want to watch"), or unhide it.
+ * @param {KeyboardEvent} event
+ * @returns {boolean}
+ */
+export function isTileHideShortcut(event) {
+  return !event.repeat &&
+    isTileKeyboardEvent(event) &&
+    matchesKeyboardShortcut(event, KeyboardShortcuts.APP.SITUATIONAL.HIDE_OR_UNHIDE_VIDEO)
+}
+
 /** @typedef {'up' | 'down' | 'previous' | 'next'} TileDirection */
 
 /**

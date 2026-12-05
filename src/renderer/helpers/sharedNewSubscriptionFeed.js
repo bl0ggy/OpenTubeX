@@ -36,6 +36,7 @@ export function getNewSubscriptionFeedOptions(activeSubscriptions) {
     restrictedPlaybackConfigured: hasConfiguredRestrictedPlaybackAuthentication(getters),
     showScheduledLiveStreamsFirst: getters.getShowScheduledLiveStreamsFirst,
     sortBy: getters.getNewSubscriptionFeedSortBy === 'oldest' ? 'oldest' : 'newest',
+    hiddenVideoMarks: getters.getSubscriptionHiddenVideoMarks,
   }
 }
 

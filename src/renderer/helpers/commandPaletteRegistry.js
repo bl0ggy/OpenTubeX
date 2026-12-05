@@ -252,6 +252,7 @@ function addNavigationCommands(commands, context) {
     ['history', '/history', 'History.History', ['watched videos'], ['fas', 'clock-rotate-left']],
     ['stats', '/stats', 'Stats.Stats', ['watch statistics'], ['fas', 'chart-line']],
     ['removedVideos', '/removed-videos', 'Removed Videos.Removed Videos', ['deleted videos', 'private videos', 'unlisted videos'], ['fas', 'link-slash']],
+    ['subscriptionHiddenVideos', '/subscriptions/hidden', 'Subscriptions.Hidden Videos.Hidden Videos', ["don't want to watch", 'hidden videos'], ['fas', 'eye-slash']],
     ['twitch', '/twitch', 'Twitch Page.Twitch', ['live streams', 'categories'], ['fab', 'twitch']],
     ['notes', '/notes', 'Timestamp Notes.Notes', ['timestamp notes', 'markdown', 'obsidian'], ['fas', 'note-sticky']],
   ]

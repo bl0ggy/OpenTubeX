@@ -86,6 +86,7 @@ export const SettingsWindow = defineAsyncComponent(loadSettingsWindow)
 const Stats = createAsyncRoute(() => import('../views/Stats/Stats.vue'))
 const RemovedVideos = createAsyncRoute(() => import('../views/RemovedVideos/RemovedVideos.vue'))
 const TimestampNotes = createAsyncRoute(() => import('../views/TimestampNotes/TimestampNotes.vue'))
+const HiddenVideos = createAsyncRoute(() => import('../views/HiddenVideos/HiddenVideos.vue'))
 
 // Keep Settings in its own chunk so its styles retain their established load
 // order. The app schedules this utility chunk once the first usable frame has
@@ -130,6 +131,15 @@ export const routes = [
       hasResizableThumbnails: true
     },
     component: Subscriptions
+  },
+  {
+    path: '/subscriptions/hidden',
+    name: 'subscriptionHiddenVideos',
+    meta: {
+      title: getFixedInternalRouteTitle('/subscriptions/hidden'),
+      hasResizableThumbnails: true
+    },
+    component: HiddenVideos
   },
   {
     path: '/subscribedchannels',

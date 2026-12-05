@@ -338,6 +338,20 @@ Subscriptions:
     Content Tabs: தள உள்ளடக்கத் தாவல்கள்
     Unfollow: பின்தொடர்வதை நிறுத்து
     Invalid Channel On Platforms: "{platforms} இல் உள்ள ஒரு அலைவரிசைப் பக்கத்தின் முகவரியை உள்ளிடவும்."
+  Hidden Videos:
+    Hidden Videos: மறைக்கப்பட்ட காணொளிகள்
+    Description: நீங்கள் பார்க்க வேண்டாம் என்று தேர்ந்தெடுத்த காணொளிகள். மீண்டும் காட்டும் வரை அவை உங்கள் சந்தா ஊட்டங்களில் தோன்றாது. இந்தப் பட்டியல் இந்தச் சாதனத்தில் இருக்கும், அதன் காப்புப்பிரதிகளிலும் சேர்க்கப்படும்.
+    Empty: நீங்கள் எந்தக் காணொளியையும் மறைக்கவில்லை
+    Hide: பார்க்க விரும்பவில்லை
+    Unhide: காட்டு
+    Video hidden: காணொளி மறைக்கப்பட்டது
+    Video unhidden: காணொளி மீண்டும் காட்டப்பட்டது
+    Could not save: மறைக்கப்பட்ட காணொளிகளைச் சேமிக்க முடியவில்லை
+  Left to Watch:
+    Left to Watch: பார்க்க மீதமுள்ளவை
+    Count: "பார்க்க மீதமுள்ளவை: {count}"
+    Nothing left: பார்க்க எதுவும் மீதமில்லை
+    Since: எண்ணத் தொடங்கிய நாள்
 Trending:
   Music: இசை
   Load Error: பிரபலமானவற்றை ஏற்ற முடியவில்லை.
@@ -3093,6 +3107,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: புதிய மறைநிலைத் தாவலை உருவாக்கு
   Shortcuts Label: குறுக்குவழிகள்
   Refresh Subscriptions: சந்தா ஊட்டத்தைப் புதுப்பி
+  Hide or Unhide Video: தேர்ந்தெடுத்த சந்தா காணொளியை மறை அல்லது மீண்டும் காட்டு
 CommandPalette:
   Title: கட்டளைத் தட்டு
   Open: கட்டளைத் தட்டைத் திற
@@ -3429,6 +3444,7 @@ Mobile Navigation:
   more: "மேலும்"
   twitch: "Twitch"
   notes: 'குறிப்புகள்'
+  subscriptions/hidden: மறைக்கப்பட்டவை
 
 Installer:
   Create Desktop Shortcut: பணிமேடையில் குறுக்குவழியை உருவாக்கு

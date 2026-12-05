@@ -299,6 +299,20 @@ Subscriptions:
     Content Tabs: Onglets des contenus des plateformes
     Unfollow: Ne plus suivre
     Invalid Channel On Platforms: Saisissez l'adresse d'une page de chaîne sur {platforms}.
+  Hidden Videos:
+    Hidden Videos: Vidéos masquées
+    Description: Vidéos que vous avez choisi de ne pas regarder. Elles n'apparaissent plus dans vos abonnements tant que vous ne les réaffichez pas. Cette liste reste sur cet appareil et est incluse dans ses sauvegardes.
+    Empty: Vous n'avez masqué aucune vidéo
+    Hide: Pas envie de regarder
+    Unhide: Réafficher
+    Video hidden: Vidéo masquée
+    Video unhidden: Vidéo réaffichée
+    Could not save: Impossible d'enregistrer vos vidéos masquées
+  Left to Watch:
+    Left to Watch: Reste à regarder
+    Count: "Reste à regarder : {count}"
+    Nothing left: Plus rien à regarder
+    Since: Compté depuis le
 Trending:
   Music: Musique
   Load Error: Les tendances n’ont pas pu être chargées.
@@ -2991,6 +3005,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Créer un nouvel onglet de navigation privée
   Shortcuts Label: Raccourcis
   Refresh Subscriptions: Actualiser le flux des abonnements
+  Hide or Unhide Video: Masquer la vidéo d'abonnement sélectionnée, ou la réafficher
 CommandPalette:
   Title: Palette de commandes
   Open: Ouvrir la palette de commandes
@@ -3335,6 +3350,7 @@ Mobile Navigation:
   more: "Plus"
   twitch: "Twitch"
   notes: "Notes"
+  subscriptions/hidden: Masquées
 
 Installer:
   Create Desktop Shortcut: Créer un raccourci sur le bureau

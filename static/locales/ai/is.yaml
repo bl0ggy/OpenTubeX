@@ -326,6 +326,20 @@ Subscriptions:
     Content Tabs: Flipar fyrir efni frá vettvöngum
     Unfollow: Hætta að fylgja
     Invalid Channel On Platforms: Sláðu inn slóð rásarsíðu á {platforms}.
+  Hidden Videos:
+    Hidden Videos: Falin myndbönd
+    Description: Myndbönd sem þú ákvaðst að horfa ekki á. Þau birtast ekki í áskriftunum þínum fyrr en þú sýnir þau aftur. Þessi listi helst á þessu tæki og er hluti af öryggisafritum þess.
+    Empty: Þú hefur ekki falið nein myndbönd
+    Hide: Vil ekki horfa
+    Unhide: Sýna
+    Video hidden: Myndband falið
+    Video unhidden: Myndband sýnt aftur
+    Could not save: Ekki tókst að vista falin myndbönd
+  Left to Watch:
+    Left to Watch: Eftir að horfa
+    Count: "Eftir að horfa: {count}"
+    Nothing left: Ekkert eftir að horfa á
+    Since: Talið frá
 Trending:
   Music: Tónlist
   Load Error: Ekki tókst að hlaða vinsælu efni.
@@ -3036,6 +3050,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Stofna nýjan huliðsflipa
   Shortcuts Label: Flýtileiðir
   Refresh Subscriptions: Endurnýja áskriftastrauminn
+  Hide or Unhide Video: Fela valið áskriftarmyndband eða sýna það aftur
 CommandPalette:
   Title: Skipanaspjald
   Open: Opna skipanaspjald
@@ -3380,6 +3395,7 @@ Mobile Navigation:
   more: "Meira"
   twitch: "Twitch"
   notes: "Glósur"
+  subscriptions/hidden: Falin
 
 Installer:
   Create Desktop Shortcut: Búa til flýtileið á skjáborði

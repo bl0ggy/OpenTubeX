@@ -345,6 +345,20 @@ Subscriptions:
     Content Tabs: زبانه‌های محتوای پلتفرم‌ها
     Unfollow: لغو دنبال کردن
     Invalid Channel On Platforms: نشانی صفحهٔ یک کانال در {platforms} را وارد کنید.
+  Hidden Videos:
+    Hidden Videos: ویدیوهای پنهان
+    Description: ویدیوهایی که تصمیم گرفتید تماشا نکنید. تا زمانی که دوباره نمایششان ندهید در اشتراک‌هایتان دیده نمی‌شوند. این فهرست روی همین دستگاه می‌ماند و در پشتیبان‌های آن گنجانده می‌شود.
+    Empty: هیچ ویدیویی را پنهان نکرده‌اید
+    Hide: نمی‌خواهم تماشا کنم
+    Unhide: نمایش
+    Video hidden: ویدیو پنهان شد
+    Video unhidden: ویدیو دوباره نمایش داده شد
+    Could not save: ذخیرهٔ ویدیوهای پنهان ممکن نشد
+  Left to Watch:
+    Left to Watch: باقی‌مانده برای تماشا
+    Count: "باقی‌مانده برای تماشا: {count}"
+    Nothing left: چیزی برای تماشا باقی نمانده
+    Since: شمارش از
 Trending:
   Music: موسیقی
   Load Error: موارد پرطرف‌دار بارگذاری نشدند.
@@ -3126,6 +3140,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: ایجاد زبانه ناشناس جدید
   Shortcuts Label: میان‌برها
   Refresh Subscriptions: تازه‌سازی فید اشتراک‌ها
+  Hide or Unhide Video: پنهان یا نمایش ویدیوی اشتراک انتخاب‌شده
 CommandPalette:
   Title: پالت فرمان
   Open: بازکردن پالت فرمان
@@ -3462,6 +3477,7 @@ Mobile Navigation:
   more: "بیشتر"
   twitch: "Twitch"
   notes: "یادداشت‌ها"
+  subscriptions/hidden: پنهان
 
 Installer:
   Create Desktop Shortcut: ایجاد میان‌بر روی دسکتاپ

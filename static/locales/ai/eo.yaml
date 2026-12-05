@@ -353,6 +353,20 @@ Subscriptions:
     Content Tabs: Langetoj de platforma enhavo
     Unfollow: Ĉesi sekvi
     Invalid Channel On Platforms: Enigu la adreson de kanalpaĝo ĉe {platforms}.
+  Hidden Videos:
+    Hidden Videos: Kaŝitaj videoj
+    Description: Videoj, kiujn vi elektis ne spekti. Ili ne aperas en viaj abonfluoj ĝis vi denove montros ilin. Ĉi tiu listo restas en ĉi tiu aparato kaj estas inkluzivita en ĝiaj sekurkopioj.
+    Empty: Vi kaŝis neniun videon
+    Hide: Ne volas spekti
+    Unhide: Malkaŝi
+    Video hidden: Video kaŝita
+    Video unhidden: Video denove montrita
+    Could not save: Ne eblis konservi viajn kaŝitajn videojn
+  Left to Watch:
+    Left to Watch: Restas por spekti
+    Count: "Restas por spekti: {count}"
+    Nothing left: Nenio restas por spekti
+    Since: Kalkulante ekde
 Channels:
   Load More Channels: Ŝargi pli da kanaloj
   Activity: Aktiveco
@@ -3100,6 +3114,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Krei novan inkognitan langeton
   Shortcuts Label: Ŝparvojoj
   Refresh Subscriptions: Aktualigi la abonfluon
+  Hide or Unhide Video: Kaŝi la elektitan abonan videon, aŭ malkaŝi ĝin
 CommandPalette:
   Title: Komanda paletro
   Open: Malfermi komandan paletron
@@ -3431,6 +3446,7 @@ Mobile Navigation:
   more: Pli
   twitch: "Twitch"
   notes: "Notoj"
+  subscriptions/hidden: Kaŝitaj
 Installer:
   Create Desktop Shortcut: Krei labortablan ligilon
 Invidious Fallback Warning: Ĉi tiu peto preterpasas vian agorditan Invidious-servilon kaj konektiĝas rekte al YouTube, malkaŝante vian IP-adreson.

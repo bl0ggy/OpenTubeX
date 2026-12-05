@@ -326,6 +326,20 @@ Subscriptions:
     Content Tabs: Вкладки вмісту платформ
     Unfollow: Припинити відстежувати
     Invalid Channel On Platforms: Введіть адресу сторінки каналу на {platforms}.
+  Hidden Videos:
+    Hidden Videos: Приховані відео
+    Description: Відео, які ви вирішили не дивитися. Вони не показуються в підписках, доки ви їх не повернете. Цей список зберігається на цьому пристрої та входить до його резервних копій.
+    Empty: Ви не приховали жодного відео
+    Hide: Не хочу дивитися
+    Unhide: Показати
+    Video hidden: Відео приховано
+    Video unhidden: Відео знову показано
+    Could not save: Не вдалося зберегти приховані відео
+  Left to Watch:
+    Left to Watch: Залишилося переглянути
+    Count: "Залишилося переглянути: {count}"
+    Nothing left: Більше нічого дивитися
+    Since: Облік з
 Trending:
   Music: Музика
   Load Error: Не вдалося завантажити популярне.
@@ -3023,6 +3037,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Створити нову вкладку в режимі анонімного перегляду
   Shortcuts Label: Комбінації клавіш
   Refresh Subscriptions: Оновити стрічку підписок
+  Hide or Unhide Video: Приховати або знову показати вибране відео з підписок
 CommandPalette:
   Title: Палітра команд
   Open: Відкрити палітру команд
@@ -3366,6 +3381,7 @@ Mobile Navigation:
   more: "Ще"
   twitch: "Twitch"
   notes: 'Нотатки'
+  subscriptions/hidden: Приховані
 
 Installer:
   Create Desktop Shortcut: Створити ярлик на робочому столі

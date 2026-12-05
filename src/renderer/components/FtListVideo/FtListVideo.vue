@@ -674,7 +674,8 @@ import { useHideSubscriptionFeedType } from '../../composables/useHideSubscripti
 import { getKnownResultChannelThumbnail, useResultChannelAvatar } from '../../composables/useResultChannelAvatar.js'
 import { formatDate, formatDateTime } from '../../helpers/dateFormat.js'
 import { getYoutubeVideoShareUrl } from '../../helpers/share'
-import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
+import { isTileHideShortcut, isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
+import { setSubscriptionVideosHidden } from '../../helpers/subscription-hidden-videos'
 import { playInBackgroundKey, useIncognitoTab, watchNavigationKey } from '../../tabs/TabContext'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 
@@ -1213,6 +1214,16 @@ const inHistory = computed(() => {
 
 const inSubscriptions = computed(() => route.name === 'subscriptions' || route.name === 'default')
 
+/** Subscription videos can be hidden ("Don't want to watch") from the feeds, and unhidden on the Hidden videos page */
+const canHideFromSubscriptions = computed(() => !!id.value && (inSubscriptions.value || route.name === 'subscriptionHiddenVideos'))
+
+const isHiddenFromSubscriptions = computed(() => !!id.value && store.getters.isSubscriptionVideoHidden(id.value))
+
+function toggleHiddenFromSubscriptions() {
+  const mark = store.getters.getSubscriptionHiddenVideoMarks.get(id.value)
+  setSubscriptionVideosHidden([{ ...mark, ...props.data, videoId: id.value }], !isHiddenFromSubscriptions.value)
+}
+
 const inUserPlaylist = computed(() => playlistTypeFinal.value === 'user' || selectedUserPlaylist.value != null)
 
 /** @type {import('vue').ComputedRef<any>} */
@@ -1325,6 +1336,15 @@ const videoMenuOptions = computed(() => {
           label: t('Subscriptions.Mark As Unseen'),
           value: 'markAsUnseen',
           icon: ['fas', 'eye-slash']
+        }]
+      : [],
+    ...canHideFromSubscriptions.value
+      ? [{
+          label: isHiddenFromSubscriptions.value
+            ? t('Subscriptions.Hidden Videos.Unhide')
+            : t('Subscriptions.Hidden Videos.Hide'),
+          value: 'toggleHiddenFromSubscriptions',
+          icon: ['fas', isHiddenFromSubscriptions.value ? 'eye' : 'eye-slash']
         }]
       : [],
     ...canMarkAsWatched.value
@@ -1932,6 +1952,9 @@ function openVideoContextMenu(event) {
 function handleTileKeydown(event) {
   if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
     openVideoContextMenu(event)
+  } else if (tileKeyboardShortcuts && canHideFromSubscriptions.value && isTileHideShortcut(event)) {
+    event.preventDefault()
+    toggleHiddenFromSubscriptions()
   } else if (tileKeyboardShortcuts && isTileMarkShortcut(event)) {
     // Like the menu, a new subscription video is marked as seen first.
     if (showMarkAsSeen.value) {
@@ -2005,6 +2028,9 @@ function handleOptionsClick(option) {
       break
     case 'addToQueue':
       addToWatchQueue(false)
+      break
+    case 'toggleHiddenFromSubscriptions':
+      toggleHiddenFromSubscriptions()
       break
     case 'markAsUnseen':
       store.dispatch('markSubscriptionVideoAsUnseen', id.value)

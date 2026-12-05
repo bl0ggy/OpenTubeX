@@ -326,6 +326,20 @@ Subscriptions:
     Content Tabs: Flikar för plattformsinnehåll
     Unfollow: Sluta följa
     Invalid Channel On Platforms: Ange adressen till en kanalsida på {platforms}.
+  Hidden Videos:
+    Hidden Videos: Dolda videor
+    Description: Videor som du har valt att inte titta på. De visas inte i dina prenumerationer förrän du visar dem igen. Listan stannar på den här enheten och ingår i dess säkerhetskopior.
+    Empty: Du har inte dolt några videor
+    Hide: Vill inte titta
+    Unhide: Visa igen
+    Video hidden: Video dold
+    Video unhidden: Video visas igen
+    Could not save: Det gick inte att spara dina dolda videor
+  Left to Watch:
+    Left to Watch: Kvar att titta på
+    Count: "Kvar att titta på: {count}"
+    Nothing left: Inget kvar att titta på
+    Since: Räknas från
 Trending:
   Music: Musik
   Load Error: Trendande innehåll kunde inte läsas in.
@@ -3021,6 +3035,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Skapa en ny inkognitoflik
   Shortcuts Label: Kortkommandon
   Refresh Subscriptions: Uppdatera prenumerationsflödet
+  Hide or Unhide Video: Dölj den markerade prenumerationsvideon, eller visa den igen
 CommandPalette:
   Title: Kommandopalett
   Open: Öppna kommandopaletten
@@ -3364,6 +3379,7 @@ Mobile Navigation:
   more: "Mer"
   twitch: "Twitch"
   notes: 'Anteckningar'
+  subscriptions/hidden: Dolda
 
 Installer:
   Create Desktop Shortcut: Skapa en genväg på skrivbordet

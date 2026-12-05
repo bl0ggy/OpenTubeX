@@ -279,6 +279,20 @@ Subscriptions:
     Content Tabs: Guias de conteúdo das plataformas
     Unfollow: Deixar de seguir
     Invalid Channel On Platforms: Digite o endereço de uma página de canal em {platforms}.
+  Hidden Videos:
+    Hidden Videos: Vídeos ocultos
+    Description: Vídeos que você escolheu não assistir. Eles não aparecem nas suas inscrições até que você os mostre de novo. Esta lista fica neste dispositivo e é incluída nos backups dele.
+    Empty: Você não ocultou nenhum vídeo
+    Hide: Não quero assistir
+    Unhide: Mostrar
+    Video hidden: Vídeo ocultado
+    Video unhidden: Vídeo mostrado de novo
+    Could not save: Não foi possível salvar os vídeos ocultos
+  Left to Watch:
+    Left to Watch: Para assistir
+    Count: "Para assistir: {count}"
+    Nothing left: Não há nada para assistir
+    Since: Contando desde
 Trending:
   Music: Música
   Load Error: Não foi possível carregar as tendências.
@@ -2974,6 +2988,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Criar uma nova guia anônima
   Shortcuts Label: Atalhos
   Refresh Subscriptions: Atualizar o feed de inscrições
+  Hide or Unhide Video: Ocultar o vídeo de inscrição selecionado, ou mostrá-lo de novo
 CommandPalette:
   Title: Paleta de comandos
   Open: Abrir paleta de comandos
@@ -3318,6 +3333,7 @@ Mobile Navigation:
   more: "Mais"
   twitch: "Twitch"
   notes: 'Notas'
+  subscriptions/hidden: Ocultos
 
 Installer:
   Create Desktop Shortcut: Criar um atalho na área de trabalho

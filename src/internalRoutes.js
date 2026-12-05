@@ -3,6 +3,7 @@
 const FIXED_INTERNAL_ROUTE_TITLES = Object.freeze({
   '/home': 'Home',
   '/subscriptions': 'Subscriptions',
+  '/subscriptions/hidden': 'Hidden Videos',
   '/subscribedchannels': 'Channel List',
   '/trending': 'Trending',
   '/popular': 'Most Popular',

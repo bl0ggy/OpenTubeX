@@ -326,6 +326,20 @@ Subscriptions:
     Content Tabs: Karty obsahu platforiem
     Unfollow: Prestať sledovať
     Invalid Channel On Platforms: Zadajte adresu stránky kanála na {platforms}.
+  Hidden Videos:
+    Hidden Videos: Skryté videá
+    Description: Videá, ktoré ste sa rozhodli nepozerať. Nezobrazujú sa v odberoch, kým ich znova nezobrazíte. Tento zoznam zostáva v tomto zariadení a je súčasťou jeho záloh.
+    Empty: Nemáte žiadne skryté videá
+    Hide: Nechcem pozerať
+    Unhide: Zobraziť
+    Video hidden: Video skryté
+    Video unhidden: Video znova zobrazené
+    Could not save: Skryté videá sa nepodarilo uložiť
+  Left to Watch:
+    Left to Watch: Zostáva pozrieť
+    Count: "Zostáva pozrieť: {count}"
+    Nothing left: Nič nezostáva na pozretie
+    Since: Počíta sa od
 Trending:
   Music: Hudba
   Load Error: Trendy sa nepodarilo načítať.
@@ -3020,6 +3034,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Vytvoriť novú kartu inkognito
   Shortcuts Label: Skratky
   Refresh Subscriptions: Obnoviť kanál odberov
+  Hide or Unhide Video: Skryť alebo znova zobraziť vybrané video z odberov
 CommandPalette:
   Title: Paleta príkazov
   Open: Otvoriť paletu príkazov
@@ -3364,6 +3379,7 @@ Mobile Navigation:
   more: "Viac"
   twitch: "Twitch"
   notes: 'Poznámky'
+  subscriptions/hidden: Skryté
 
 Installer:
   Create Desktop Shortcut: Vytvoriť odkaz na pracovnej ploche

@@ -326,6 +326,20 @@ Subscriptions:
     Content Tabs: Platforma məzmunu vərəqləri
     Unfollow: İzləməni dayandır
     Invalid Channel On Platforms: "{platforms} üzərində kanal səhifəsinin ünvanını daxil edin."
+  Hidden Videos:
+    Hidden Videos: Gizlədilmiş videolar
+    Description: İzləməmək qərarına gəldiyiniz videolar. Onları yenidən göstərənə qədər abunə lentlərinizdə görünmür. Bu siyahı bu cihazda qalır və onun ehtiyat nüsxələrinə daxil edilir.
+    Empty: Heç bir video gizlətməmisiniz
+    Hide: İzləmək istəmirəm
+    Unhide: Göstər
+    Video hidden: Video gizlədildi
+    Video unhidden: Video yenidən göstərildi
+    Could not save: Gizlədilmiş videolar saxlanıla bilmədi
+  Left to Watch:
+    Left to Watch: İzləniləcək qalan
+    Count: "İzləniləcək qalan: {count}"
+    Nothing left: İzləniləcək heç nə qalmayıb
+    Since: Bu tarixdən hesablanır
 Channels:
   Load More Channels: Daha çox kanal yüklə
   Activity: Fəallıq
@@ -3042,6 +3056,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Yeni gizli vərəq yarat
   Shortcuts Label: Qısayollar
   Refresh Subscriptions: Abunəlik lentini yeniləyin
+  Hide or Unhide Video: Seçilmiş abunə videosunu gizlət və ya göstər
 CommandPalette:
   Title: Əmr palitrası
   Open: Əmr palitrasını aç
@@ -3373,6 +3388,7 @@ Mobile Navigation:
   more: "Daha çox"
   twitch: "Twitch"
   notes: "Qeydlər"
+  subscriptions/hidden: Gizli
 
 Installer:
   Create Desktop Shortcut: İş masasında qısayol yarat

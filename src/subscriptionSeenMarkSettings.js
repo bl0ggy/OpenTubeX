@@ -2,10 +2,14 @@
 import { profileDatastorePrefix } from './datastores/profileDatastoreNames.js'
 
 /**
- * The seen marks of subscription feeds that each separate profile keeps for
- * itself. RSS feeds are the same in every profile, so their marks are shared.
+ * The mark lists of subscription feeds that each separate profile keeps for
+ * itself: seen marks, and the hidden videos. RSS feeds are the same in every
+ * profile, so their marks are shared.
  */
-export const SCOPED_SEEN_MARK_SETTINGS = ['subscriptionSeenVideos', 'subscriptionSeenPosts']
+export const SCOPED_SEEN_MARK_SETTINGS = ['subscriptionSeenVideos', 'subscriptionSeenPosts', 'subscriptionHiddenVideos']
+
+/** The scoped lists that backups include. Seen marks stay on this device. */
+const BACKED_UP_SCOPED_SETTINGS = new Set(['subscriptionHiddenVideos'])
 
 /**
  * The ID of the setting that holds a data scope's seen marks.
@@ -36,4 +40,16 @@ export function shownSeenMarksSetting(settingId, scope) {
  */
 export function isSeparateProfileSeenMarksSetting(settingId) {
   return shownSeenMarksSetting(settingId, null) === null
+}
+
+/**
+ * The scoped mark list a setting holds, when backups include it: the shared
+ * list's ID or a separate profile's, see {@link seenMarksSettingId}.
+ * @param {unknown} settingId
+ * @returns {string | undefined}
+ */
+export function backedUpScopedSetting(settingId) {
+  if (typeof settingId !== 'string') return undefined
+  const setting = SCOPED_SEEN_MARK_SETTINGS.find(setting => settingId === setting || settingId.startsWith(`${setting}.`))
+  return setting !== undefined && BACKED_UP_SCOPED_SETTINGS.has(setting) ? setting : undefined
 }

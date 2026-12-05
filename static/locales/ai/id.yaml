@@ -326,6 +326,20 @@ Subscriptions:
     Content Tabs: Tab konten platform
     Unfollow: Berhenti mengikuti
     Invalid Channel On Platforms: Masukkan alamat halaman kanal di {platforms}.
+  Hidden Videos:
+    Hidden Videos: Video tersembunyi
+    Description: Video yang Anda pilih untuk tidak ditonton. Video ini tidak muncul di langganan Anda sampai Anda menampilkannya lagi. Daftar ini tetap di perangkat ini dan disertakan dalam cadangannya.
+    Empty: Anda belum menyembunyikan video apa pun
+    Hide: Tidak ingin menonton
+    Unhide: Tampilkan
+    Video hidden: Video disembunyikan
+    Video unhidden: Video ditampilkan lagi
+    Could not save: Tidak dapat menyimpan video tersembunyi
+  Left to Watch:
+    Left to Watch: Belum ditonton
+    Count: "Belum ditonton: {count}"
+    Nothing left: Tidak ada lagi yang perlu ditonton
+    Since: Dihitung sejak
 Trending:
   Music: Musik
   Load Error: Trending tidak dapat dimuat.
@@ -3036,6 +3050,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Buat tab penyamaran baru
   Shortcuts Label: Pintasan
   Refresh Subscriptions: Segarkan umpan langganan
+  Hide or Unhide Video: Sembunyikan video langganan yang dipilih, atau tampilkan lagi
 CommandPalette:
   Title: Palet perintah
   Open: Buka palet perintah
@@ -3380,6 +3395,7 @@ Mobile Navigation:
   more: "Lainnya"
   twitch: "Twitch"
   notes: "Catatan"
+  subscriptions/hidden: Tersembunyi
 
 Installer:
   Create Desktop Shortcut: Buat pintasan desktop

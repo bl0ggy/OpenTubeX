@@ -374,6 +374,20 @@ Subscriptions:
     Content Tabs: Pestanyes de contingut de plataformes
     Unfollow: Deixa de seguir
     Invalid Channel On Platforms: Introduïu l'adreça d'una pàgina de canal de {platforms}.
+  Hidden Videos:
+    Hidden Videos: Vídeos amagats
+    Description: Vídeos que has decidit no veure. No apareixen als teus feeds de subscripcions fins que els tornis a mostrar. Aquesta llista es queda en aquest dispositiu i s'inclou a les seves còpies de seguretat.
+    Empty: No has amagat cap vídeo
+    Hide: No el vull veure
+    Unhide: Mostra
+    Video hidden: Vídeo amagat
+    Video unhidden: Vídeo tornat a mostrar
+    Could not save: No s'han pogut desar els vídeos amagats
+  Left to Watch:
+    Left to Watch: Per veure
+    Count: "Per veure: {count}"
+    Nothing left: No queda res per veure
+    Since: Comptant des de
 Channels:
   Load More Channels: "Carrega més canals"
   Count: S'ha trobat 1 canal. | S'han trobat {number} canals. | S'han trobat {number} canals.
@@ -3697,6 +3711,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Crea una pestanya d’incògnit nova
   Shortcuts Label: Dreceres
   Refresh Subscriptions: Actualitza el feed de subscripcions
+  Hide or Unhide Video: Amaga o torna a mostrar el vídeo de subscripció seleccionat
 CommandPalette:
   Title: Paleta d'ordres
   Open: Obre la paleta d'ordres
@@ -4015,6 +4030,7 @@ Mobile Navigation:
   more: "Més"
   twitch: "Twitch"
   notes: "Notes"
+  subscriptions/hidden: Amagats
 
 Installer:
   Create Desktop Shortcut: Crea una drecera a l’escriptori

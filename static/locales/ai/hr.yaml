@@ -328,6 +328,20 @@ Subscriptions:
     Content Tabs: Kartice sadržaja platformi
     Unfollow: Prestani pratiti
     Invalid Channel On Platforms: Unesite adresu stranice kanala na {platforms}.
+  Hidden Videos:
+    Hidden Videos: Skriveni videozapisi
+    Description: Videozapisi koje ste odlučili ne gledati. Ne prikazuju se u pretplatama dok ih ponovno ne prikažete. Ovaj popis ostaje na ovom uređaju i uključen je u njegove sigurnosne kopije.
+    Empty: Niste sakrili nijedan videozapis
+    Hide: Ne želim gledati
+    Unhide: Prikaži
+    Video hidden: Videozapis skriven
+    Video unhidden: Videozapis ponovno prikazan
+    Could not save: Spremanje skrivenih videozapisa nije uspjelo
+  Left to Watch:
+    Left to Watch: Preostalo za gledanje
+    Count: "Preostalo za gledanje: {count}"
+    Nothing left: Ništa nije preostalo za gledanje
+    Since: Računa se od
 Trending:
   Music: Glazba
   Load Error: Popularni sadržaj nije moguće učitati.
@@ -3056,6 +3070,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Stvori novu anonimnu karticu
   Shortcuts Label: Prečaci
   Refresh Subscriptions: Osvježi feed pretplata
+  Hide or Unhide Video: Sakrij ili ponovno prikaži odabrani videozapis pretplate
 CommandPalette:
   Title: Paleta naredbi
   Open: Otvori paletu naredbi
@@ -3399,6 +3414,7 @@ Mobile Navigation:
   more: "Još"
   twitch: "Twitch"
   notes: "Bilješke"
+  subscriptions/hidden: Skriveni
 
 Installer:
   Create Desktop Shortcut: Stvori prečac na radnoj površini

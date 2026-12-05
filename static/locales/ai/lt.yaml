@@ -360,6 +360,20 @@ Subscriptions:
     Content Tabs: Platformų turinio kortelės
     Unfollow: Nebesekti
     Invalid Channel On Platforms: Įveskite kanalo puslapio adresą platformoje {platforms}.
+  Hidden Videos:
+    Hidden Videos: Paslėpti vaizdo įrašai
+    Description: Vaizdo įrašai, kurių nusprendėte nežiūrėti. Jie nerodomi prenumeratose, kol jų vėl neparodysite. Šis sąrašas lieka šiame įrenginyje ir įtraukiamas į jo atsargines kopijas.
+    Empty: Nepaslėpėte jokių vaizdo įrašų
+    Hide: Nenoriu žiūrėti
+    Unhide: Rodyti
+    Video hidden: Vaizdo įrašas paslėptas
+    Video unhidden: Vaizdo įrašas vėl rodomas
+    Could not save: Nepavyko išsaugoti paslėptų vaizdo įrašų
+  Left to Watch:
+    Left to Watch: Liko peržiūrėti
+    Count: "Liko peržiūrėti: {count}"
+    Nothing left: Nebeliko ką žiūrėti
+    Since: Skaičiuojama nuo
 Trending:
   Music: Muzika
   Load Error: Nepavyko įkelti tendencijų.
@@ -3531,6 +3545,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Sukurti naują inkognito kortelę
   Shortcuts Label: Spartieji klavišai
   Refresh Subscriptions: Atnaujinti prenumeratų srautą
+  Hide or Unhide Video: Paslėpti pasirinktą prenumeratos vaizdo įrašą arba vėl jį rodyti
 CommandPalette:
   Title: Komandų paletė
   Open: Atverti komandų paletę
@@ -3867,6 +3882,7 @@ Mobile Navigation:
   more: "Daugiau"
   twitch: "Twitch"
   notes: 'Pastabos'
+  subscriptions/hidden: Paslėpti
 
 Installer:
   Create Desktop Shortcut: Sukurti darbalaukio nuorodą

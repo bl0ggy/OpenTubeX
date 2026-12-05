@@ -269,6 +269,20 @@ Subscriptions:
     Content Tabs: Pestañas de contenido de plataformas
     Unfollow: Dejar de seguir
     Invalid Channel On Platforms: Introduce la dirección de una página de canal de {platforms}.
+  Hidden Videos:
+    Hidden Videos: Vídeos ocultos
+    Description: Vídeos que decidiste no ver. No aparecen en tus suscripciones hasta que los vuelvas a mostrar. Esta lista se queda en este dispositivo y se incluye en sus copias de seguridad.
+    Empty: No has ocultado ningún vídeo
+    Hide: No me interesa verlo
+    Unhide: Mostrar
+    Video hidden: Vídeo ocultado
+    Video unhidden: Vídeo mostrado de nuevo
+    Could not save: No se pudieron guardar los vídeos ocultos
+  Left to Watch:
+    Left to Watch: Por ver
+    Count: "Por ver: {count}"
+    Nothing left: No queda nada por ver
+    Since: Contando desde
 Trending:
   Music: Música
   Load Error: No se pudo cargar Tendencias.
@@ -2981,6 +2995,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Crear una pestaña de incógnito nueva
   Shortcuts Label: Atajos
   Refresh Subscriptions: Actualizar el feed de suscripciones
+  Hide or Unhide Video: Ocultar o volver a mostrar el vídeo de suscripción seleccionado
 CommandPalette:
   Title: Paleta de comandos
   Open: Abrir paleta de comandos
@@ -3325,6 +3340,7 @@ Mobile Navigation:
   more: "Más"
   twitch: "Twitch"
   notes: "Notas"
+  subscriptions/hidden: Ocultos
 
 Installer:
   Create Desktop Shortcut: Crear un acceso directo en el escritorio

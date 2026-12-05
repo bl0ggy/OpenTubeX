@@ -248,6 +248,7 @@ import ScheduledBackupSettings from './ScheduledBackupSettings.vue'
 
 import store from '../../../store/index'
 import { defaultUpdaterId, NON_TRANSFERABLE_SETTINGS, withSharedSettings } from '../../../store/modules/settings'
+import { backedUpScopedSetting, seenMarksSettingId } from '../../../../subscriptionSeenMarkSettings.js'
 import { migrateLegacySettings } from '../../../helpers/settings-migrations'
 import { clampOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import { startProgressBarOperation } from '../../../helpers/progressBar'
@@ -2620,6 +2621,30 @@ function settingsImportFailureMessage({ total, failed }) {
     : t('Settings.Data Settings.Some settings could not be imported', { failed, total })
 }
 
+/**
+ * The data scope whose hidden videos an imported setting holds: null for the
+ * shared list, a separate profile's ID, false for a profile that is not on
+ * this device, like the own settings of profiles, or undefined for other settings.
+ * @param {string} key
+ * @returns {string | null | false | undefined}
+ */
+function importedHiddenVideosScope(key) {
+  if (backedUpScopedSetting(key) !== 'subscriptionHiddenVideos') return undefined
+  if (key === 'subscriptionHiddenVideos') return null
+  const profile = store.getters.getProfileList.find(profile => profile.separate === true &&
+    key === seenMarksSettingId('subscriptionHiddenVideos', profile._id))
+  return profile ? profile._id : false
+}
+
+function parseImportedMarks(value) {
+  try {
+    const parsed = typeof value === 'string' ? JSON.parse(value) : value
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
 async function applyImportedSettings(importedSettings, authorizedRulesWrite) {
   // Backups hold the own settings of profiles too, see `backupSettings`.
   const { profileSettings, ...sharedSettings } = importedSettings
@@ -2631,6 +2656,20 @@ async function applyImportedSettings(importedSettings, authorizedRulesWrite) {
   let failed = 0
 
   for (const [importedKey, importedValue] of Object.entries(importedSettings)) {
+    const hiddenScope = importedHiddenVideosScope(importedKey)
+    if (hiddenScope === false) continue
+    if (hiddenScope !== undefined) {
+      total++
+      try {
+        // Merged, so the restored list cannot hide again what was unhidden since
+        await store.dispatch('mergeSubscriptionHiddenVideos', { update: parseImportedMarks(importedValue), scope: hiddenScope })
+      } catch (error) {
+        console.error(error)
+        failed++
+      }
+      continue
+    }
+
     if (!Object.hasOwn(currentSettings, importedKey)) {
       const message = t('Settings.Data Settings.Unknown setting key', { key: importedKey })
       showToast({ message: message, icon: ['fas', 'circle-exclamation'] })

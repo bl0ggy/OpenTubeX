@@ -375,6 +375,20 @@ Subscriptions:
     Content Tabs: Oortjies vir platforminhoud
     Unfollow: Ontvolg
     Invalid Channel On Platforms: Voer die adres van ’n kanaalbladsy op {platforms} in.
+  Hidden Videos:
+    Hidden Videos: Versteekte video's
+    Description: Video's wat jy gekies het om nie te kyk nie. Hulle bly uit jou intekeningvoere totdat jy hulle weer wys. Hierdie lys bly op hierdie toestel en is in sy rugsteune ingesluit.
+    Empty: Jy het nog geen video's versteek nie
+    Hide: Wil nie kyk nie
+    Unhide: Wys weer
+    Video hidden: Video versteek
+    Video unhidden: Video weer gewys
+    Could not save: Kon nie jou versteekte video's stoor nie
+  Left to Watch:
+    Left to Watch: Nog om te kyk
+    Count: "Nog om te kyk: {count}"
+    Nothing left: Niks meer om te kyk nie
+    Since: Tel sedert
 Channels:
   Load More Channels: Laai meer kanale
   Channels: Kanale
@@ -3312,6 +3326,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Skep ’n nuwe incognito-oortjie
   Shortcuts Label: Kortpaaie
   Refresh Subscriptions: Herlaai die intekeningvoer
+  Hide or Unhide Video: Versteek die gefokusde intekeningvideo, of wys dit weer
 CommandPalette:
   Title: Opdragpalet
   Open: Maak opdragpalet oop
@@ -3643,6 +3658,7 @@ Mobile Navigation:
   more: Meer
   twitch: "Twitch"
   notes: "Notas"
+  subscriptions/hidden: Versteek
 Installer:
   Create Desktop Shortcut: Skep ’n kortpad op die lessenaar
 Invidious Fallback Warning: Hierdie versoek omseil u opgestelde Invidious-instansie en koppel direk aan YouTube, wat u IP-adres blootstel.

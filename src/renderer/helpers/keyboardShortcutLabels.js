@@ -46,6 +46,7 @@ export function getKeyboardShortcutLabelMappings(t, isCapacitor = false) {
 
     [t('KeyboardShortcutPrompt.Refresh'), ['REFRESH']],
     [t('KeyboardShortcutPrompt.Mark Seen or Watched'), ['MARK_SEEN_OR_WATCHED']],
+    [t('KeyboardShortcutPrompt.Hide or Unhide Video'), ['HIDE_OR_UNHIDE_VIDEO']],
 
     [t('KeyboardShortcutPrompt.Captions'), ['CAPTIONS']],
     [t('KeyboardShortcutPrompt.Theatre Mode'), ['THEATRE_MODE']],

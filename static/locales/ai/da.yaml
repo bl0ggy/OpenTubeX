@@ -330,6 +330,20 @@ Subscriptions:
     Content Tabs: Faner med platformindhold
     Unfollow: Stop med at følge
     Invalid Channel On Platforms: Angiv adressen på en kanalside på {platforms}.
+  Hidden Videos:
+    Hidden Videos: Skjulte videoer
+    Description: Videoer, du har valgt ikke at se. De vises ikke i dine abonnementer, før du viser dem igen. Listen bliver på denne enhed og er med i dens sikkerhedskopier.
+    Empty: Du har ikke skjult nogen videoer
+    Hide: Vil ikke se
+    Unhide: Vis igen
+    Video hidden: Video skjult
+    Video unhidden: Video vist igen
+    Could not save: Dine skjulte videoer kunne ikke gemmes
+  Left to Watch:
+    Left to Watch: Tilbage at se
+    Count: "Tilbage at se: {count}"
+    Nothing left: Intet tilbage at se
+    Since: Tæller fra
 Trending:
   Music: Musik
   Load Error: Populært indhold kunne ikke indlæses.
@@ -3116,6 +3130,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Opret en ny inkognitofane
   Shortcuts Label: Genveje
   Refresh Subscriptions: Opdater abonnementsfeedet
+  Hide or Unhide Video: Skjul den valgte abonnementsvideo, eller vis den igen
 CommandPalette:
   Title: Kommandopalet
   Open: Åbn kommandopalet
@@ -3461,6 +3476,7 @@ Mobile Navigation:
   more: "Mere"
   twitch: "Twitch"
   notes: "Noter"
+  subscriptions/hidden: Skjulte
 
 Installer:
   Create Desktop Shortcut: Opret en genvej på skrivebordet

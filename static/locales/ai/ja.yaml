@@ -326,6 +326,20 @@ Subscriptions:
     Content Tabs: プラットフォームのコンテンツのタブ
     Unfollow: フォローを解除
     Invalid Channel On Platforms: "{platforms} のチャンネルページのアドレスを入力してください。"
+  Hidden Videos:
+    Hidden Videos: 非表示の動画
+    Description: 見ないことにした動画です。再表示するまで登録チャンネルのフィードに表示されません。このリストはこのデバイスに保存され、バックアップにも含まれます。
+    Empty: 非表示にした動画はありません
+    Hide: 見たくない
+    Unhide: 再表示
+    Video hidden: 動画を非表示にしました
+    Video unhidden: 動画を再表示しました
+    Could not save: 非表示の動画を保存できませんでした
+  Left to Watch:
+    Left to Watch: 未視聴
+    Count: "未視聴: {count}"
+    Nothing left: 未視聴の動画はありません
+    Since: 集計開始日
 Trending:
   Music: 音楽
   Load Error: トレンドを読み込めませんでした。
@@ -3020,6 +3034,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: 新しいシークレット タブを作成
   Shortcuts Label: ショートカット
   Refresh Subscriptions: 登録チャンネルのフィードを更新
+  Hide or Unhide Video: 選択中の登録チャンネルの動画を非表示または再表示
 CommandPalette:
   Title: コマンドパレット
   Open: コマンドパレットを開く
@@ -3364,6 +3379,7 @@ Mobile Navigation:
   more: "その他"
   twitch: "Twitch"
   notes: "メモ"
+  subscriptions/hidden: 非表示
 
 Installer:
   Create Desktop Shortcut: デスクトップにショートカットを作成

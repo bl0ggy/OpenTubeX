@@ -46,6 +46,7 @@ import { seenMarksState, withSeenMarkChanges } from '../../helpers/seenMarksStat
 import { hasSeenMarkChanges } from '../../../seenMarks.js'
 import { SEEN_VIDEO_MARKS } from '../../../subscriptionSeenVideos.js'
 import { SEEN_POST_MARKS } from '../../../subscriptionSeenPosts.js'
+import { HIDDEN_VIDEO_MARKS, isHiddenVideoMark } from '../../../subscriptionHiddenVideos.js'
 import { RSS_FEED_SEEN_ITEM_MARKS } from '../../helpers/rssFeedSeenItems.js'
 import { filterAvailableNavigationItems } from '../../../navigationAvailability.js'
 import { navigationItemsFromLegacySettings, normalizeNavigationItems } from '../../../navigationItems.js'
@@ -480,6 +481,8 @@ export const NON_SYNCABLE_SETTINGS = new Set([
   'pinnedChannelMetadata',
   // Updating is tied to the installed application and operating system.
   'checkForUpdates',
+  // Hidden subscription videos stay on this device and in its backups.
+  'subscriptionHiddenVideos',
   // Window coordinates are only valid for the display they were saved on.
   'scrollMiniPlayerSavedRect',
   'crossTabMiniPlayerSavedRect',
@@ -968,6 +971,7 @@ export function profileSettingsPlugin(store) {
 const SEEN_MARK_KINDS = {
   subscriptionSeenVideos: SEEN_VIDEO_MARKS,
   subscriptionSeenPosts: SEEN_POST_MARKS,
+  subscriptionHiddenVideos: HIDDEN_VIDEO_MARKS,
   rssFeedSeenItems: RSS_FEED_SEEN_ITEM_MARKS,
 }
 
@@ -986,6 +990,10 @@ const customState = {
 }
 
 const customGetters = {
+  /** Each hidden or unhidden subscription video's mark, by video ID, see `isHiddenVideoMark` */
+  getSubscriptionHiddenVideoMarks: (state) => state.subscriptionHiddenVideos.byId,
+  /** Whether "Don't want to watch" hides a video from the subscription feeds */
+  isSubscriptionVideoHidden: (state) => (videoId) => isHiddenVideoMark(state.subscriptionHiddenVideos.byId.get(videoId)),
   getEnableDownloads: (state) => state.enableDownloads,
   getDisabledPlatforms: (state) => normalizeDisabledPlatforms(state.disabledPlatforms),
   // Its switch hides while Twitch isn't used, and the saved choice stays for when it is again.
@@ -1377,6 +1385,16 @@ const customActions = {
     const scope = getDataScope()
     const changes = await DBSettingHandlers.mergeSeenVideos(update)
     if (scope === getDataScope()) await dispatch('applySeenMarkChanges', { setting: 'subscriptionSeenVideos', changes })
+  },
+  /**
+   * Hides or unhides videos, `{ videos, hidden }`, or merges hidden-video
+   * marks, such as those of a restored backup. Like the seen marks, they go
+   * to the data scope active when they are made, unless `scope` names one.
+   */
+  async mergeSubscriptionHiddenVideos({ dispatch }, { update, scope = getDataScope() }) {
+    const changes = await DBSettingHandlers.mergeHiddenVideos(update, scope)
+    if (scope === getDataScope()) await dispatch('applySeenMarkChanges', { setting: 'subscriptionHiddenVideos', changes })
+    return changes
   },
   async mergeSubscriptionSeenPosts({ dispatch }, update) {
     const scope = getDataScope()

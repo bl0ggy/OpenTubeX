@@ -326,6 +326,20 @@ Subscriptions:
     Content Tabs: 平台內容分頁
     Unfollow: 取消追隨
     Invalid Channel On Platforms: 請輸入 {platforms} 上的頻道頁面網址。
+  Hidden Videos:
+    Hidden Videos: 已隱藏的影片
+    Description: 你選擇不看的影片。在你重新顯示之前，它們不會出現在訂閱內容中。此清單儲存在這部裝置上，並包含在其備份中。
+    Empty: 你還沒有隱藏任何影片
+    Hide: 不想看
+    Unhide: 重新顯示
+    Video hidden: 已隱藏影片
+    Video unhidden: 已重新顯示影片
+    Could not save: 無法儲存已隱藏的影片
+  Left to Watch:
+    Left to Watch: 待觀看
+    Count: 待觀看：{count}
+    Nothing left: 沒有待觀看的影片
+    Since: 計算起始日
 Trending:
   Music: 音樂
   Load Error: 無法載入熱門趨勢。
@@ -3023,6 +3037,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: 建立新的無痕分頁
   Shortcuts Label: 快捷鍵
   Refresh Subscriptions: 重新整理訂閱內容
+  Hide or Unhide Video: 隱藏或重新顯示所選的訂閱影片
 CommandPalette:
   Title: 命令選擇區
   Open: 開啟命令選擇區
@@ -3367,6 +3382,7 @@ Mobile Navigation:
   more: "更多"
   twitch: "Twitch"
   notes: '筆記'
+  subscriptions/hidden: 已隱藏
 
 Installer:
   Create Desktop Shortcut: 建立桌面捷徑

@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 import { parseLineDelimitedJson } from '../../src/renderer/helpers/line-delimited-json.js'
+import { backedUpScopedSetting, seenMarksSettingId } from '../../src/subscriptionSeenMarkSettings.js'
 
 const source = await readFile(new URL('../../src/renderer/components/Settings/Data/DataSettings.vue', import.meta.url), 'utf8')
 const helpers = source.slice(source.indexOf('function parseImportedLineDelimitedJson('), source.indexOf('const subscriptionsExportOptions'))
@@ -10,10 +11,13 @@ const importer = source.slice(source.indexOf('async function importSettings()'),
 
 async function importFile(content, failingKeys = [], authorizedRulesWrite = null) {
   const changes = {}
+  const dispatched = []
   const toasts = []
   const settings = { uiScale: 100, rememberHistory: true, ytDlpAutomaticDownloadRules: '{}', syncServerToken: 'private' }
   const run = vm.runInNewContext(`${helpers}\n${importer}\nimportSettings`, {
     parseLineDelimitedJson,
+    backedUpScopedSetting,
+    seenMarksSettingId,
     authorizeAutomaticDownloadRulesWrite: () => authorizedRulesWrite,
     readFileWithPicker: async () => {
       // The click's activation expires while the file dialog is open.
@@ -27,8 +31,10 @@ async function importFile(content, failingKeys = [], authorizedRulesWrite = null
     transferableSettings: { value: { uiScale: 100, rememberHistory: true, ytDlpAutomaticDownloadRules: '{}' } },
     store: {
       state: { settings },
+      getters: { getProfileList: [{ _id: 'separate', separate: true }, { _id: 'shared' }] },
       dispatch: async (key, value) => {
         if (failingKeys.includes(key)) return false
+        dispatched.push([key, JSON.parse(JSON.stringify(value))])
         changes[key] = value
         return true
       },
@@ -40,7 +46,7 @@ async function importFile(content, failingKeys = [], authorizedRulesWrite = null
     START_IN_DIRECTORY: 'documents',
   })
   await run()
-  return { applied: Object.keys(changes).length ? [changes] : [], toasts }
+  return { applied: Object.keys(changes).length ? [changes] : [], dispatched, toasts }
 }
 
 test('imports a settings object and a one-row settings database', async () => {
@@ -92,4 +98,21 @@ test('imported automatic download rules use the write authorized by the import c
   const result = await importFile('{"ytDlpAutomaticDownloadRules":"{\\"UC1\\":{}}"}', [], authorizedWrite)
   assert.equal(result.applied[0].ytDlpAutomaticDownloadRules.value, '{"UC1":{}}')
   assert.equal(result.applied[0].ytDlpAutomaticDownloadRules.authorizedWrite, authorizedWrite)
+})
+
+test('hidden videos in a backup are merged into the shared list and into separate profiles on this device', async () => {
+  const marks = [{ videoId: 'hidden', hiddenAt: 1 }]
+  const { dispatched, toasts } = await importFile(JSON.stringify({
+    uiScale: 125,
+    subscriptionHiddenVideos: JSON.stringify(marks),
+    [seenMarksSettingId('subscriptionHiddenVideos', 'separate')]: JSON.stringify(marks),
+    // Not on this device
+    [seenMarksSettingId('subscriptionHiddenVideos', 'gone')]: JSON.stringify(marks),
+  }))
+  assert.deepEqual(dispatched, [
+    ['uiScale', 125],
+    ['mergeSubscriptionHiddenVideos', { update: marks, scope: null }],
+    ['mergeSubscriptionHiddenVideos', { update: marks, scope: 'separate' }],
+  ])
+  assert.equal(toasts.at(-1).message, 'Settings.Data Settings.All settings have been successfully imported')
 })

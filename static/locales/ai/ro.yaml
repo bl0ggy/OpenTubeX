@@ -326,6 +326,20 @@ Subscriptions:
     Content Tabs: File pentru conținutul platformelor
     Unfollow: Nu mai urmări
     Invalid Channel On Platforms: Introdu adresa unei pagini de canal de pe {platforms}.
+  Hidden Videos:
+    Hidden Videos: Videoclipuri ascunse
+    Description: Videoclipuri pe care ai ales să nu le vizionezi. Nu apar în abonamentele tale până nu le afișezi din nou. Această listă rămâne pe acest dispozitiv și este inclusă în copiile sale de rezervă.
+    Empty: Nu ai ascuns niciun videoclip
+    Hide: Nu vreau să vizionez
+    Unhide: Afișează
+    Video hidden: Videoclip ascuns
+    Video unhidden: Videoclip afișat din nou
+    Could not save: Videoclipurile ascunse nu au putut fi salvate
+  Left to Watch:
+    Left to Watch: De vizionat
+    Count: "De vizionat: {count}"
+    Nothing left: Nu a mai rămas nimic de vizionat
+    Since: Numărat de la
 Trending:
   Music: Muzică
   Load Error: Tendințele nu au putut fi încărcate.
@@ -3079,6 +3093,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Creează o filă incognito nouă
   Shortcuts Label: Comenzi rapide
   Refresh Subscriptions: Reîmprospătează fluxul de abonamente
+  Hide or Unhide Video: Ascunde videoclipul de abonament selectat sau afișează-l din nou
 CommandPalette:
   Title: Paletă de comenzi
   Open: Deschide paleta de comenzi
@@ -3422,6 +3437,7 @@ Mobile Navigation:
   more: "Mai mult"
   twitch: "Twitch"
   notes: 'Note'
+  subscriptions/hidden: Ascunse
 
 Installer:
   Create Desktop Shortcut: Creează o scurtătură pe desktop

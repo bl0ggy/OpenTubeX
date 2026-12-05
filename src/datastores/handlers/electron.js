@@ -71,6 +71,10 @@ class Settings {
     return dbSettings(DBActions.SETTINGS.MERGE_SEEN_POSTS, { update, scope: getDataScope() })
   }
 
+  static mergeHiddenVideos(update, scope) {
+    return dbSettings(DBActions.SETTINGS.MERGE_HIDDEN_VIDEOS, { update, scope })
+  }
+
   static mergeSeenVideos(update) {
     return dbSettings(DBActions.SETTINGS.MERGE_SEEN_VIDEOS, { update, scope: getDataScope() })
   }

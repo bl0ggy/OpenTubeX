@@ -316,6 +316,20 @@ Subscriptions:
     Content Tabs: Раздели със съдържание от платформи
     Unfollow: Спиране на следването
     Invalid Channel On Platforms: Въведете адреса на страница на канал в {platforms}.
+  Hidden Videos:
+    Hidden Videos: Скрити видеоклипове
+    Description: Видеоклипове, които сте избрали да не гледате. Те не се показват в абонаментите ви, докато не ги покажете отново. Този списък остава на това устройство и се включва в резервните му копия.
+    Empty: Не сте скрили видеоклипове
+    Hide: Не искам да гледам
+    Unhide: Показване
+    Video hidden: Видеоклипът е скрит
+    Video unhidden: Видеоклипът е показан отново
+    Could not save: Скритите видеоклипове не можаха да бъдат запазени
+  Left to Watch:
+    Left to Watch: Остава за гледане
+    Count: "Остава за гледане: {count}"
+    Nothing left: Няма нищо за гледане
+    Since: Отчитане от
 Trending:
   Music: Музика
   Load Error: Съдържанието „Набиращи популярност“ не можа да бъде заредено.
@@ -3044,6 +3058,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Създаване на нов раздел „инкогнито“
   Shortcuts Label: Клавишни комбинации
   Refresh Subscriptions: Опресняване на емисията с абонаменти
+  Hide or Unhide Video: Скриване или показване на избрания видеоклип от абонаментите
 CommandPalette:
   Title: Палитра с команди
   Open: Отваряне на палитрата с команди
@@ -3389,6 +3404,7 @@ Mobile Navigation:
   more: "Още"
   twitch: "Twitch"
   notes: "Бележки"
+  subscriptions/hidden: Скрити
 
 Installer:
   Create Desktop Shortcut: Създаване на пряк път на работния плот

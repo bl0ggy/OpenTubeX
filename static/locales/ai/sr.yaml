@@ -330,6 +330,20 @@ Subscriptions:
     Content Tabs: Картице са садржајем платформи
     Unfollow: Престани да пратиш
     Invalid Channel On Platforms: Унесите адресу странице канала на {platforms}.
+  Hidden Videos:
+    Hidden Videos: Скривени видео снимци
+    Description: Видео снимци које сте одлучили да не гледате. Не приказују се у претплатама док их поново не прикажете. Ова листа остаје на овом уређају и укључена је у његове резервне копије.
+    Empty: Нисте сакрили ниједан видео
+    Hide: Не желим да гледам
+    Unhide: Прикажи
+    Video hidden: Видео је сакривен
+    Video unhidden: Видео је поново приказан
+    Could not save: Чување скривених видео снимака није успело
+  Left to Watch:
+    Left to Watch: Преостало за гледање
+    Count: "Преостало за гледање: {count}"
+    Nothing left: Ништа није преостало за гледање
+    Since: Рачуна се од
 Trending:
   Music: Музика
   Load Error: Садржај у тренду није могао да се учита.
@@ -3108,6 +3122,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Направи нову картицу без архивирања
   Shortcuts Label: Пречице
   Refresh Subscriptions: Освежи фид претплата
+  Hide or Unhide Video: Сакриј или поново прикажи изабрани видео из претплата
 CommandPalette:
   Title: Палета команди
   Open: Отвори палету команди
@@ -3453,6 +3468,7 @@ Mobile Navigation:
   more: "Више"
   twitch: "Twitch"
   notes: 'Белешке'
+  subscriptions/hidden: Скривени
 
 Installer:
   Create Desktop Shortcut: Направи пречицу на радној површини

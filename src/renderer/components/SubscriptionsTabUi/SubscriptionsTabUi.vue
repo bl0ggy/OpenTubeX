@@ -30,6 +30,39 @@
       :icon="emptyState.icon"
       :message="emptyState.message"
     />
+    <div
+      v-if="showsWatchQueueControls"
+      class="watchQueueControls"
+    >
+      <FtToggleSwitch
+        class="leftToWatchToggle"
+        :label="leftToWatchLabel"
+        :default-value="leftToWatchOnly"
+        compact
+        @change="setLeftToWatchOnly"
+      />
+      <FtInput
+        v-if="leftToWatchOnly"
+        class="leftToWatchSince"
+        input-type="date"
+        :label="$t('Subscriptions.Left to Watch.Since')"
+        :placeholder="$t('Subscriptions.Left to Watch.Since')"
+        :icon="['fas', 'calendar-days']"
+        :show-action-button="false"
+        :value="leftToWatchSinceDate"
+        @input="setLeftToWatchSince"
+      />
+      <RouterLink
+        class="hiddenVideosLink"
+        to="/subscriptions/hidden"
+      >
+        <FtIcon
+          :icon="['fas', 'eye-slash']"
+          aria-hidden="true"
+        />
+        {{ $t('Subscriptions.Hidden Videos.Hidden Videos') }}
+      </RouterLink>
+    </div>
     <template v-if="!hideEntries">
       <slot
         name="before-list"
@@ -70,12 +103,17 @@
 </template>
 
 <script setup>
+import { isHiddenVideoMark } from '../../../subscriptionHiddenVideos'
+import { selectVideosLeftToWatch, startOfLocalDay } from '../../../subscriptionLeftToWatch'
 import { computed, defineAsyncComponent, reactive, ref, toRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtAutoLoadNextPageWrapper from '../FtAutoLoadNextPageWrapper.vue'
 import FtButton from '../FtButton/FtButton.vue'
 import FtElementList from '../FtElementList/FtElementList.vue'
+import FtIcon from '../FtIcon/FtIcon.vue'
+import FtInput from '../FtInput/FtInput.vue'
+import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'
@@ -318,6 +356,58 @@ const restrictedPlaybackConfigured = computed(() => (
   hasConfiguredRestrictedPlaybackAuthentication(store.getters)
 ))
 
+/** The videos hidden with "Don't want to watch", which the feeds leave out */
+const hiddenVideoIds = computed(() => {
+  const ids = new Set()
+  for (const [videoId, mark] of store.getters.getSubscriptionHiddenVideoMarks) {
+    if (isHiddenVideoMark(mark)) ids.add(videoId)
+  }
+  return ids
+})
+
+/** The Videos, Shorts and Live tabs can show only the videos left to watch, see `selectVideosLeftToWatch` */
+const showsWatchQueueControls = computed(() => !props.isCommunity && !props.onlyShowNew && props.refreshTab != null)
+
+const leftToWatchStorageKey = `Subscriptions/${tabId ?? 'window'}/${paginationKey}/leftToWatchOnly`
+const leftToWatchOnly = ref(sessionStorage.getItem(leftToWatchStorageKey) === 'true')
+const leftToWatchActive = computed(() => showsWatchQueueControls.value && leftToWatchOnly.value)
+
+function setLeftToWatchOnly(value) {
+  leftToWatchOnly.value = value
+  sessionStorage.setItem(leftToWatchStorageKey, String(value))
+  // The first use starts counting today, so uploads fetched before do not count
+  if (value && !(store.getters.getSubscriptionLeftToWatchSince > 0)) {
+    store.dispatch('updateSubscriptionLeftToWatchSince', startOfLocalDay(Date.now()))
+  }
+}
+
+/** While on, the switch's label counts the videos left, so it reads as the view's status */
+const leftToWatchLabel = computed(() => {
+  if (!leftToWatchActive.value) return t('Subscriptions.Left to Watch.Left to Watch')
+  const count = filteredVideoList.value.length
+  return count === 0
+    ? t('Subscriptions.Left to Watch.Nothing left')
+    : t('Subscriptions.Left to Watch.Count', { count })
+})
+
+const leftToWatchSince = computed(() => {
+  const since = store.getters.getSubscriptionLeftToWatchSince
+  return since > 0 ? since : startOfLocalDay(Date.now())
+})
+
+/** The start date as the date input's value, in local time */
+const leftToWatchSinceDate = computed(() => {
+  const date = new Date(leftToWatchSince.value)
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+})
+
+function setLeftToWatchSince(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? '')
+  if (!match) return
+  const since = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])).getTime()
+  if (Number.isFinite(since)) store.dispatch('updateSubscriptionLeftToWatchSince', since)
+}
+
 const filteredVideoList = computed(() => {
   // Seen marks change cached entries in place, which their cards observe
   // through their reactive data. Only the New feed filters by them, so other
@@ -327,6 +417,8 @@ const filteredVideoList = computed(() => {
     : props.videoList
 
   if (!props.isCommunity) {
+    const hidden = hiddenVideoIds.value
+    if (hidden.size > 0) videoList = videoList.filter(video => !hidden.has(video.videoId))
     videoList = filterMembersOnlySubscriptionVideos(
       videoList,
       store.getters.getActiveProfile.subscriptions,
@@ -354,6 +446,16 @@ const filteredVideoList = computed(() => {
     const historyCache = toRaw(historyCacheById.value)
     videoList = videoList.filter((video) => {
       return video.videoId == null || !isHistoryEntryWatched(historyCache[video.videoId])
+    })
+  }
+
+  // Every video left to watch is listed, so the video limit does not apply
+  if (leftToWatchActive.value) {
+    store.getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
+    return selectVideosLeftToWatch(videoList, {
+      historyById: toRaw(historyCacheById.value),
+      hiddenMarks: store.getters.getSubscriptionHiddenVideoMarks,
+      since: leftToWatchSince.value,
     })
   }
 
@@ -402,3 +504,34 @@ function refresh() {
 
 defineExpose({ hasNewContent })
 </script>
+
+<style scoped>
+.watchQueueControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-block-end: 12px;
+}
+
+.leftToWatchSince {
+  --ft-input-max-inline-size: 220px;
+
+  flex: 0 1 220px;
+}
+
+.hiddenVideosLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  color: var(--secondary-text-color);
+  text-decoration: none;
+}
+
+.hiddenVideosLink:hover,
+.hiddenVideosLink:focus-visible {
+  color: var(--primary-text-color);
+  text-decoration: underline;
+}
+</style>

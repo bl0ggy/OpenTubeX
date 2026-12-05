@@ -12,13 +12,15 @@ import * as seenData from '../../src/subscriptionSeenVideos.js'
 import * as seenMarks from '../../src/seenMarks.js'
 import * as seenState from '../../src/renderer/helpers/seenMarksState.js'
 import * as postData from '../../src/subscriptionSeenPosts.js'
+import * as hiddenData from '../../src/subscriptionHiddenVideos.js'
+import { getTransferableSettings } from '../../src/nonTransferableSettings.js'
 import * as feedState from '../../src/subscriptionFeedState.js'
 import * as historyHelpers from '../../src/history.js'
 import { EncryptedSyncAdapter, createEmptySyncDocument } from '../../src/renderer/helpers/sync-server-privacy.js'
 import * as seenMarkSettings from '../../src/subscriptionSeenMarkSettings.js'
 
 const source = await readFile(new URL('../../src/renderer/store/modules/subscription-cache.js', import.meta.url), 'utf8')
-const seenVideos = { ...seenSync, ...seenData, ...postData, ...seenMarks, ...seenState }
+const seenVideos = { ...seenSync, ...seenData, ...postData, ...hiddenData, ...seenMarks, ...seenState }
 
 test('marking a community post as seen records a durable mark for sync', async () => {
   const fixture = cacheFixture()
@@ -896,4 +898,42 @@ test('post merges parse the saved list once, report only their changes and evict
   await Settings.mergeSeenPosts({ posts: [{ postId: 'third' }] })
   assert.deepEqual(JSON.parse((await db.settings.findOneAsync({ _id: 'subscriptionSeenPosts' })).value)
     .map(entry => entry.postId), ['elsewhere', 'third'])
+})
+
+test('hidden videos: hide, unhide, hide again, and an older copy of the list cannot undo an unhide', async () => {
+  const { db, Settings } = await settingsFixture()
+  const saved = async () => {
+    const value = (await db.settings.findOneAsync({ _id: 'subscriptionHiddenVideos' }))?.value ?? '[]'
+    return hiddenData.HIDDEN_VIDEO_MARKS.parse(JSON.parse(value))
+  }
+  const video = { videoId: 'hidden', title: 'Title', author: 'Channel', authorId: 'UC', published: new Date(5000), viewCount: 12 }
+  await Settings.mergeHiddenVideos({ videos: [video, { videoId: '' }], hidden: true })
+  const [hidden] = await saved()
+  assert.equal(hiddenData.isHiddenVideoMark(hidden), true)
+  assert.deepEqual({ ...hidden, hiddenAt: 0 },
+    { videoId: 'hidden', hiddenAt: 0, title: 'Title', author: 'Channel', authorId: 'UC', published: 5000 },
+    'the mark keeps what the Hidden videos page shows, and no invalid entry')
+  // A copy of the list made now, such as a backup
+  const backup = await saved()
+
+  await Settings.mergeHiddenVideos({ videos: [{ videoId: 'hidden' }], hidden: false })
+  const [unhidden] = await saved()
+  assert.equal(hiddenData.isHiddenVideoMark(unhidden), false)
+  assert.equal(unhidden.title, 'Title', 'an unhide keeps the details')
+
+  await Settings.mergeHiddenVideos(backup)
+  assert.equal(hiddenData.isHiddenVideoMark((await saved())[0]), false, 'restoring the older copy keeps the video unhidden')
+
+  await Settings.mergeHiddenVideos({ videos: [{ videoId: 'hidden' }], hidden: true })
+  const [again] = await saved()
+  assert.equal(hiddenData.isHiddenVideoMark(again), true)
+  assert.equal(again.title, 'Title', 'hiding again without details keeps the earlier ones')
+
+  // The lists are backed up, the shared one and a separate profile's, and seen marks are not
+  assert.deepEqual(Object.keys(getTransferableSettings({
+    subscriptionHiddenVideos: '[]',
+    'subscriptionHiddenVideos.profile-61': '[]',
+    'subscriptionSeenVideos.profile-61': '[]',
+    subscriptionSeenVideos: '[]',
+  })), ['subscriptionHiddenVideos', 'subscriptionHiddenVideos.profile-61'])
 })

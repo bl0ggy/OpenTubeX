@@ -326,6 +326,20 @@ Subscriptions:
     Content Tabs: Thẻ nội dung nền tảng
     Unfollow: Bỏ theo dõi
     Invalid Channel On Platforms: Nhập địa chỉ trang kênh trên {platforms}.
+  Hidden Videos:
+    Hidden Videos: Video đã ẩn
+    Description: Các video bạn đã chọn không xem. Chúng sẽ không xuất hiện trong kênh đăng ký cho đến khi bạn hiện lại. Danh sách này được lưu trên thiết bị này và có trong các bản sao lưu của thiết bị.
+    Empty: Bạn chưa ẩn video nào
+    Hide: Không muốn xem
+    Unhide: Hiện lại
+    Video hidden: Đã ẩn video
+    Video unhidden: Đã hiện lại video
+    Could not save: Không thể lưu các video đã ẩn
+  Left to Watch:
+    Left to Watch: Còn lại để xem
+    Count: "Còn lại để xem: {count}"
+    Nothing left: Không còn gì để xem
+    Since: Tính từ
 Trending:
   Music: Âm nhạc
   Load Error: Không thể tải nội dung thịnh hành.
@@ -3039,6 +3053,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Tạo thẻ ẩn danh mới
   Shortcuts Label: Phím tắt
   Refresh Subscriptions: Làm mới nguồn cấp đăng ký
+  Hide or Unhide Video: Ẩn video đăng ký đang chọn, hoặc hiện lại
 CommandPalette:
   Title: Bảng lệnh
   Open: Mở bảng lệnh
@@ -3382,6 +3397,7 @@ Mobile Navigation:
   more: "Thêm"
   twitch: "Twitch"
   notes: 'Ghi chú'
+  subscriptions/hidden: Đã ẩn
 
 Installer:
   Create Desktop Shortcut: Tạo lối tắt trên màn hình nền

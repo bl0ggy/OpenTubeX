@@ -148,6 +148,13 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
           return changes
         }
 
+        case DBActions.SETTINGS.MERGE_HIDDEN_VIDEOS: {
+          const { scope } = await resolveScope(data?.scope)
+          const changes = await baseHandlers.settings.mergeHiddenVideos(data?.update, scope)
+          syncSeenMarkChanges(seenMarksSettingId('subscriptionHiddenVideos', scope), changes)
+          return changes
+        }
+
         case DBActions.SETTINGS.MERGE_SEEN_POSTS: {
           const { scope } = await resolveScope(data?.scope)
           const changes = await baseHandlers.settings.mergeSeenPosts(data?.update, scope)

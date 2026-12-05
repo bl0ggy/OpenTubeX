@@ -328,6 +328,20 @@ Subscriptions:
     Content Tabs: Tabbladen voor platformcontent
     Unfollow: Ontvolgen
     Invalid Channel On Platforms: Voer het adres van een kanaalpagina op {platforms} in.
+  Hidden Videos:
+    Hidden Videos: Verborgen video's
+    Description: Video's die je hebt gekozen niet te bekijken. Ze verschijnen niet in je abonnementen totdat je ze weer zichtbaar maakt. Deze lijst blijft op dit apparaat en zit in de back-ups ervan.
+    Empty: Je hebt geen video's verborgen
+    Hide: Wil ik niet zien
+    Unhide: Weer tonen
+    Video hidden: Video verborgen
+    Video unhidden: Video weer zichtbaar
+    Could not save: Kan je verborgen video's niet opslaan
+  Left to Watch:
+    Left to Watch: Nog te kijken
+    Count: "Nog te kijken: {count}"
+    Nothing left: Niets meer te kijken
+    Since: Geteld vanaf
 Trending:
   Music: Muziek
   Load Error: Trending kan niet worden geladen.
@@ -3092,6 +3106,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Nieuw incognitotabblad maken
   Shortcuts Label: Sneltoetsen
   Refresh Subscriptions: Abonnementenfeed vernieuwen
+  Hide or Unhide Video: De geselecteerde abonnementsvideo verbergen of weer tonen
 CommandPalette:
   Title: Opdrachtpalet
   Open: Opdrachtpalet openen
@@ -3437,6 +3452,7 @@ Mobile Navigation:
   more: "Meer"
   twitch: "Twitch"
   notes: 'Notities'
+  subscriptions/hidden: Verborgen
 
 Installer:
   Create Desktop Shortcut: Een snelkoppeling op het bureaublad maken

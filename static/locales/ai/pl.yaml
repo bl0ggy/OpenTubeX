@@ -169,6 +169,20 @@ Subscriptions:
     Content Tabs: Karty treści z platform
     Unfollow: Przestań obserwować
     Invalid Channel On Platforms: Wpisz adres strony kanału w serwisie {platforms}.
+  Hidden Videos:
+    Hidden Videos: Ukryte filmy
+    Description: Filmy, których postanowiłeś nie oglądać. Nie pojawiają się w subskrypcjach, dopóki ich ponownie nie pokażesz. Ta lista pozostaje na tym urządzeniu i jest uwzględniana w jego kopiach zapasowych.
+    Empty: Nie ukryto żadnych filmów
+    Hide: Nie chcę oglądać
+    Unhide: Pokaż
+    Video hidden: Film ukryty
+    Video unhidden: Film ponownie widoczny
+    Could not save: Nie udało się zapisać ukrytych filmów
+  Left to Watch:
+    Left to Watch: Do obejrzenia
+    Count: "Do obejrzenia: {count}"
+    Nothing left: Nie ma nic do obejrzenia
+    Since: Liczone od
 Trending:
   Music: Muzyka
   Load Error: Nie udało się wczytać popularnych treści.
@@ -2186,6 +2200,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Utwórz nową kartę incognito
   Shortcuts Label: Skróty
   Refresh Subscriptions: Odśwież kanał subskrypcji
+  Hide or Unhide Video: Ukryj zaznaczony film z subskrypcji lub pokaż go ponownie
 CommandPalette:
   Title: Paleta poleceń
   Open: Otwórz paletę poleceń
@@ -2613,6 +2628,7 @@ Mobile Navigation:
   more: "Więcej"
   twitch: "Twitch"
   notes: 'Notatki'
+  subscriptions/hidden: Ukryte
 
 Installer:
   Create Desktop Shortcut: Utwórz skrót na pulpicie

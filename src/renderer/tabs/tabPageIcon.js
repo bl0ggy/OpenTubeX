@@ -1,5 +1,6 @@
 const PAGE_ICONS = [
   [/^\/home(?:\/|$)/, ['fas', 'house']],
+  [/^\/subscriptions\/hidden(?:\/|$)/, ['fas', 'eye-slash']],
   [/^\/$|^\/subscriptions(?:\/|$)/, ['fas', 'subscriptions']],
   [/^\/subscribedchannels(?:\/|$)/, ['fas', 'user-check']],
   [/^\/trending(?:\/|$)/, ['fas', 'fire']],

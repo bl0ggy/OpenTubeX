@@ -326,6 +326,20 @@ Subscriptions:
     Content Tabs: Platformtartalmak lapjai
     Unfollow: Követés megszüntetése
     Invalid Channel On Platforms: "Add meg egy csatornaoldal címét ezen: {platforms}."
+  Hidden Videos:
+    Hidden Videos: Elrejtett videók
+    Description: Videók, amelyeket úgy döntöttél, hogy nem nézel meg. Nem jelennek meg a feliratkozásaid között, amíg újra meg nem jeleníted őket. A lista ezen az eszközön marad, és bekerül a biztonsági mentéseibe.
+    Empty: Még nem rejtettél el videót
+    Hide: Nem akarom megnézni
+    Unhide: Megjelenítés
+    Video hidden: Videó elrejtve
+    Video unhidden: Videó újra megjelenítve
+    Could not save: Nem sikerült menteni az elrejtett videókat
+  Left to Watch:
+    Left to Watch: Megnézendő
+    Count: "Megnézendő: {count}"
+    Nothing left: Nincs több megnézendő
+    Since: Számolás kezdete
 Trending:
   Music: Zene
   Load Error: A felkapott tartalmak nem tölthetők be.
@@ -3021,6 +3035,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Új inkognitólap létrehozása
   Shortcuts Label: Billentyűparancsok
   Refresh Subscriptions: Feliratkozások hírfolyamának frissítése
+  Hide or Unhide Video: A kijelölt feliratkozásvideó elrejtése vagy újbóli megjelenítése
 CommandPalette:
   Title: Parancspaletta
   Open: Parancspaletta megnyitása
@@ -3365,6 +3380,7 @@ Mobile Navigation:
   more: "Több"
   twitch: "Twitch"
   notes: "Jegyzetek"
+  subscriptions/hidden: Elrejtett
 
 Installer:
   Create Desktop Shortcut: Asztali parancsikon létrehozása

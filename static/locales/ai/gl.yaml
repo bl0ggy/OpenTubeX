@@ -328,6 +328,20 @@ Subscriptions:
     Content Tabs: Lapelas de contido das plataformas
     Unfollow: Deixar de seguir
     Invalid Channel On Platforms: Introduce o enderezo dunha páxina de canle de {platforms}.
+  Hidden Videos:
+    Hidden Videos: Vídeos agochados
+    Description: Vídeos que decidiches non ver. Non aparecen nas túas subscricións ata que os volvas mostrar. Esta lista queda neste dispositivo e inclúese nas súas copias de seguranza.
+    Empty: Non agochaches ningún vídeo
+    Hide: Non o quero ver
+    Unhide: Mostrar
+    Video hidden: Vídeo agochado
+    Video unhidden: Vídeo mostrado de novo
+    Could not save: Non se puideron gardar os vídeos agochados
+  Left to Watch:
+    Left to Watch: Por ver
+    Count: "Por ver: {count}"
+    Nothing left: Non queda nada por ver
+    Since: Contando desde
 Trending:
   Music: Música
   Load Error: Non se puideron cargar as tendencias.
@@ -3084,6 +3098,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Crear unha lapela de incógnito nova
   Shortcuts Label: Atallos
   Refresh Subscriptions: Actualizar o feed de subscricións
+  Hide or Unhide Video: Agochar ou volver mostrar o vídeo de subscrición seleccionado
 CommandPalette:
   Title: Paleta de ordes
   Open: Abrir a paleta de ordes
@@ -3429,6 +3444,7 @@ Mobile Navigation:
   more: "Máis"
   twitch: "Twitch"
   notes: "Notas"
+  subscriptions/hidden: Agochados
 
 Installer:
   Create Desktop Shortcut: Crear un atallo no escritorio

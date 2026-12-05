@@ -326,6 +326,20 @@ Subscriptions:
     Content Tabs: Alustojen sisällön välilehdet
     Unfollow: Lopeta seuraaminen
     Invalid Channel On Platforms: Anna kanavasivun osoite palvelussa {platforms}.
+  Hidden Videos:
+    Hidden Videos: Piilotetut videot
+    Description: Videot, joita päätit olla katsomatta. Ne eivät näy tilauksissasi, ennen kuin palautat ne näkyviin. Luettelo pysyy tällä laitteella ja sisältyy sen varmuuskopioihin.
+    Empty: Et ole piilottanut yhtään videota
+    Hide: En halua katsoa
+    Unhide: Näytä
+    Video hidden: Video piilotettu
+    Video unhidden: Video palautettu näkyviin
+    Could not save: Piilotettuja videoita ei voitu tallentaa
+  Left to Watch:
+    Left to Watch: Katsomatta
+    Count: "Katsomatta: {count}"
+    Nothing left: Mitään ei ole jäljellä katsottavaksi
+    Since: Lasketaan alkaen
 Trending:
   Music: Musiikki
   Load Error: Nousussa olevia videoita ei voitu ladata.
@@ -3029,6 +3043,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Luo uusi incognito-välilehti
   Shortcuts Label: Pikanäppäimet
   Refresh Subscriptions: Päivitä tilaussyöte
+  Hide or Unhide Video: Piilota valittu tilausvideo tai palauta se näkyviin
 CommandPalette:
   Title: Komentopaletti
   Open: Avaa komentopaletti
@@ -3373,6 +3388,7 @@ Mobile Navigation:
   more: "Lisää"
   twitch: "Twitch"
   notes: "Muistiot"
+  subscriptions/hidden: Piilotetut
 
 Installer:
   Create Desktop Shortcut: Luo työpöydälle pikakuvake

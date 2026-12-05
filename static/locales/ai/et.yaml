@@ -258,6 +258,20 @@ Subscriptions:
     Content Tabs: Platvormide sisu vahekaardid
     Unfollow: Lõpeta jälgimine
     Invalid Channel On Platforms: Sisesta kanalilehe aadress platvormil {platforms}.
+  Hidden Videos:
+    Hidden Videos: Peidetud videod
+    Description: Videod, mida otsustasid mitte vaadata. Need ei ilmu tellimuste voogudesse enne, kui need uuesti nähtavaks teed. See loend jääb sellesse seadmesse ja on selle varukoopiates.
+    Empty: Sa pole ühtegi videot peitnud
+    Hide: Ei taha vaadata
+    Unhide: Näita
+    Video hidden: Video peidetud
+    Video unhidden: Video uuesti nähtav
+    Could not save: Peidetud videoid ei õnnestunud salvestada
+  Left to Watch:
+    Left to Watch: Vaatamata
+    Count: "Vaatamata: {count}"
+    Nothing left: Vaadata pole enam midagi
+    Since: Arvestatakse alates
 Trending:
   Music: Muusika
   Load Error: Trende ei saanud laadida.
@@ -2954,6 +2968,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Loo uus inkognito vahekaart
   Shortcuts Label: Otseteed
   Refresh Subscriptions: Värskenda tellimuste voogu
+  Hide or Unhide Video: Peida valitud tellimusvideo või näita seda uuesti
 CommandPalette:
   Title: Käsupalett
   Open: Ava käsupalett
@@ -3293,6 +3308,7 @@ Mobile Navigation:
   more: "Veel"
   twitch: "Twitch"
   notes: "Märkmed"
+  subscriptions/hidden: Peidetud
 
 Installer:
   Create Desktop Shortcut: Loo töölauale otsetee

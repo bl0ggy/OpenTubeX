@@ -1,4 +1,5 @@
 import { isHistoryEntryWatched } from './history'
+import { isHiddenVideoMark } from '../../subscriptionHiddenVideos'
 import {
   applySubscriptionVideoLimit,
   getValidSubscriptionChannels,
@@ -92,6 +93,7 @@ export function getNewSubscriptionFeedSources(getters) {
  * @param {boolean} options.restrictedPlaybackConfigured
  * @param {boolean} options.showScheduledLiveStreamsFirst
  * @param {'newest' | 'oldest'} options.sortBy
+ * @param {Map<string, import('../../subscriptionHiddenVideos').HiddenVideoMark>} [options.hiddenVideoMarks] videos hidden with "Don't want to watch", which the feed leaves out
  * @returns {{ content: Record<'videos' | 'shorts' | 'live' | 'posts', object[]>, stableUntil: number }}
  */
 export function buildNewSubscriptionFeed({
@@ -106,6 +108,7 @@ export function buildNewSubscriptionFeed({
   restrictedPlaybackConfigured,
   showScheduledLiveStreamsFirst,
   sortBy,
+  hiddenVideoMarks = new Map(),
 }) {
   const now = Date.now()
   let stableUntil = Infinity
@@ -135,6 +138,11 @@ export function buildNewSubscriptionFeed({
         const entry = newEntries[i]
         if (entry.isCollaboration === true && !includeCollaborations) {
           continue
+        }
+
+        // "Don't want to watch" leaves a video out of every feed
+        if (entry.videoId != null && isHiddenVideoMark(hiddenVideoMarks.get(entry.videoId))) {
+          return
         }
 
         if (!isMembersOnlySubscriptionVideoVisible(

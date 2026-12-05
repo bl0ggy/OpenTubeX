@@ -328,6 +328,20 @@ Subscriptions:
     Content Tabs: علامات تبويب محتوى المنصات
     Unfollow: إلغاء المتابعة
     Invalid Channel On Platforms: أدخل عنوان صفحة قناة على {platforms}.
+  Hidden Videos:
+    Hidden Videos: الفيديوهات المخفية
+    Description: فيديوهات اخترت عدم مشاهدتها. تبقى خارج خلاصات اشتراكاتك حتى تُظهرها مجددًا. تبقى هذه القائمة على هذا الجهاز وتُضمَّن في نسخه الاحتياطية.
+    Empty: لم تُخفِ أي فيديوهات
+    Hide: لا أريد مشاهدته
+    Unhide: إظهار
+    Video hidden: تم إخفاء الفيديو
+    Video unhidden: تم إظهار الفيديو
+    Could not save: تعذّر حفظ الفيديوهات المخفية
+  Left to Watch:
+    Left to Watch: المتبقي للمشاهدة
+    Count: "المتبقي للمشاهدة: {count}"
+    Nothing left: لم يتبقَّ شيء للمشاهدة
+    Since: العدّ منذ
 Trending:
   Music: موسيقى
   Load Error: تعذر تحميل العناصر الشائعة.
@@ -3082,6 +3096,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: أنشئ علامة تبويب جديدة للتصفح المتخفي
   Shortcuts Label: الاختصارات
   Refresh Subscriptions: تحديث موجز الاشتراكات
+  Hide or Unhide Video: إخفاء فيديو الاشتراك المحدد أو إظهاره
 CommandPalette:
   Title: لوحة الأوامر
   Open: افتح لوحة الأوامر
@@ -3427,6 +3442,7 @@ Mobile Navigation:
   more: "المزيد"
   twitch: "Twitch"
   notes: "ملاحظات"
+  subscriptions/hidden: المخفية
 
 Installer:
   Create Desktop Shortcut: إنشاء اختصار على سطح المكتب

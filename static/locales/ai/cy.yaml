@@ -326,6 +326,20 @@ Subscriptions:
     Content Tabs: Tabiau cynnwys llwyfannau
     Unfollow: Dad-ddilyn
     Invalid Channel On Platforms: Rhowch gyfeiriad tudalen sianel ar {platforms}.
+  Hidden Videos:
+    Hidden Videos: Fideos cudd
+    Description: Fideos rydych wedi dewis peidio â'u gwylio. Maen nhw'n aros allan o'ch ffrydiau tanysgrifio nes i chi eu dangos eto. Mae'r rhestr hon yn aros ar y ddyfais hon ac wedi'i chynnwys yn ei chopïau wrth gefn.
+    Empty: Dydych chi ddim wedi cuddio unrhyw fideos
+    Hide: Dim eisiau gwylio
+    Unhide: Dangos
+    Video hidden: Fideo wedi'i guddio
+    Video unhidden: Fideo wedi'i ddangos eto
+    Could not save: Methu cadw eich fideos cudd
+  Left to Watch:
+    Left to Watch: Ar ôl i'w gwylio
+    Count: "Ar ôl i'w gwylio: {count}"
+    Nothing left: Dim byd ar ôl i'w wylio
+    Since: Yn cyfrif ers
 Trending:
   Music: Cerddoriaeth
   Load Error: Nid oedd modd llwytho Trendio.
@@ -3060,6 +3074,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Creu tab incognito newydd
   Shortcuts Label: Llwybrau byr
   Refresh Subscriptions: "Adnewyddu'r ffrwd tanysgrifiadau"
+  Hide or Unhide Video: Cuddio'r fideo tanysgrifio sydd mewn ffocws, neu ei ddangos eto
 CommandPalette:
   Title: Palet gorchmynion
   Open: Agor y palet gorchmynion
@@ -3403,6 +3418,7 @@ Mobile Navigation:
   more: "Rhagor"
   twitch: "Twitch"
   notes: "Nodiadau"
+  subscriptions/hidden: Cudd
 
 Installer:
   Create Desktop Shortcut: Creu llwybr byr ar y bwrdd gwaith

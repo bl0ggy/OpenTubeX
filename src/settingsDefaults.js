@@ -508,6 +508,9 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     syncServerSnapshot: '{}',
     syncServerActivityClearedThrough: {},
     subscriptionSeenVideos: '[]',
+    subscriptionHiddenVideos: '[]',
+    // The start of the local day from which the Left to watch view counts uploads, or 0 until first used
+    subscriptionLeftToWatchSince: 0,
     subscriptionSeenPosts: '[]',
     rssFeedSeenItems: '[]',
     playlistBookmarks: [],

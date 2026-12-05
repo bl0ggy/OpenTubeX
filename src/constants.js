@@ -305,6 +305,7 @@ const DBActions = {
     MERGE_SEEN_POSTS: 21,
     MERGE_SEEN_RSS_ITEMS: 22,
     FIND_ONE: 23,
+    MERGE_HIDDEN_VIDEOS: 24,
   },
 
   HISTORY: {
@@ -505,6 +506,7 @@ const DefaultKeyboardShortcuts = {
     SITUATIONAL: {
       REFRESH: 'r',
       MARK_SEEN_OR_WATCHED: 'm',
+      HIDE_OR_UNHIDE_VIDEO: 'x',
     },
   },
   VIDEO_PLAYER: {

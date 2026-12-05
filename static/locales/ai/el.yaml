@@ -326,6 +326,20 @@ Subscriptions:
     Content Tabs: Καρτέλες περιεχομένου πλατφορμών
     Unfollow: Διακοπή παρακολούθησης
     Invalid Channel On Platforms: Εισαγάγετε τη διεύθυνση μιας σελίδας καναλιού στο {platforms}.
+  Hidden Videos:
+    Hidden Videos: Κρυφά βίντεο
+    Description: Βίντεο που επιλέξατε να μη δείτε. Δεν εμφανίζονται στις συνδρομές σας μέχρι να τα επαναφέρετε. Η λίστα μένει σε αυτήν τη συσκευή και περιλαμβάνεται στα αντίγραφα ασφαλείας της.
+    Empty: Δεν έχετε κρύψει κανένα βίντεο
+    Hide: Δεν θέλω να το δω
+    Unhide: Εμφάνιση
+    Video hidden: Το βίντεο κρύφτηκε
+    Video unhidden: Το βίντεο εμφανίζεται ξανά
+    Could not save: Δεν ήταν δυνατή η αποθήκευση των κρυφών βίντεο
+  Left to Watch:
+    Left to Watch: Απομένουν για προβολή
+    Count: "Απομένουν για προβολή: {count}"
+    Nothing left: Δεν απομένει τίποτα για προβολή
+    Since: Μέτρηση από
 Trending:
   Music: Μουσική
   Load Error: Δεν ήταν δυνατή η φόρτωση των τάσεων.
@@ -3036,6 +3050,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Δημιουργία νέας καρτέλας ανώνυμης περιήγησης
   Shortcuts Label: Συντομεύσεις
   Refresh Subscriptions: Ανανέωση της ροής συνδρομών
+  Hide or Unhide Video: Απόκρυψη ή εμφάνιση του επιλεγμένου βίντεο συνδρομής
 CommandPalette:
   Title: Παλέτα εντολών
   Open: Άνοιγμα παλέτας εντολών
@@ -3379,6 +3394,7 @@ Mobile Navigation:
   more: "Περισσ."
   twitch: "Twitch"
   notes: "Σημειώσεις"
+  subscriptions/hidden: Κρυφά
 
 Installer:
   Create Desktop Shortcut: Δημιουργία συντόμευσης στην επιφάνεια εργασίας

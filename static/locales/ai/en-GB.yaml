@@ -325,6 +325,20 @@ Subscriptions:
     Content Tabs: Platform content tabs
     Unfollow: Unfollow
     Invalid Channel On Platforms: Enter the address of a channel page on {platforms}.
+  Hidden Videos:
+    Hidden Videos: Hidden Videos
+    Description: Videos you chose not to watch. They stay out of your subscription feeds until you unhide them. This list stays on this device and is included in its backups.
+    Empty: You have not hidden any videos
+    Hide: Don't Want to Watch
+    Unhide: Unhide
+    Video hidden: Video hidden
+    Video unhidden: Video unhidden
+    Could not save: Could not save your hidden videos
+  Left to Watch:
+    Left to Watch: Left to watch
+    Count: "Left to watch: {count}"
+    Nothing left: Nothing left to watch
+    Since: Counting since
 Trending:
   Music: Music
   Load Error: Trending could not be loaded.
@@ -2890,6 +2904,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Create a new incognito tab
   Shortcuts Label: Shortcuts
   Refresh Subscriptions: Refresh the subscriptions feed
+  Hide or Unhide Video: Hide the focused subscription video, or unhide it
 CommandPalette:
   Title: Command palette
   Open: Open command palette
@@ -3221,6 +3236,7 @@ Mobile Navigation:
   more: "More"
   twitch: "Twitch"
   notes: "Notes"
+  subscriptions/hidden: Hidden
 
 Installer:
   Create Desktop Shortcut: Create a desktop shortcut

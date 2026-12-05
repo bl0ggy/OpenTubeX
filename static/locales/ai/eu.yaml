@@ -326,6 +326,20 @@ Subscriptions:
     Content Tabs: Plataformetako edukiaren fitxak
     Unfollow: Utzi jarraitzeari
     Invalid Channel On Platforms: Idatzi {platforms} plataformako kanal-orri baten helbidea.
+  Hidden Videos:
+    Hidden Videos: Ezkutatutako bideoak
+    Description: Ez ikustea erabaki duzun bideoak. Ez dira zure harpidetzetan agertuko berriro erakutsi arte. Zerrenda hau gailu honetan geratzen da eta bere babeskopietan sartzen da.
+    Empty: Ez duzu bideorik ezkutatu
+    Hide: Ez dut ikusi nahi
+    Unhide: Erakutsi
+    Video hidden: Bideoa ezkutatu da
+    Video unhidden: Bideoa berriro erakutsi da
+    Could not save: Ezin izan dira ezkutatutako bideoak gorde
+  Left to Watch:
+    Left to Watch: Ikusteko
+    Count: "Ikusteko: {count}"
+    Nothing left: Ez dago ezer ikusteko
+    Since: Noiztik zenbatzen den
 Trending:
   Music: Musika
   Load Error: Ezin izan dira joerak kargatu.
@@ -3030,6 +3044,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Sortu ezkutuko fitxa berria
   Shortcuts Label: Lasterbideak
   Refresh Subscriptions: Freskatu harpidetzen jarioa
+  Hide or Unhide Video: Ezkutatu hautatutako harpidetza-bideoa, edo erakutsi berriro
 CommandPalette:
   Title: Komando-paleta
   Open: Ireki komando-paleta
@@ -3374,6 +3389,7 @@ Mobile Navigation:
   more: "Gehiago"
   twitch: "Twitch"
   notes: "Oharrak"
+  subscriptions/hidden: Ezkutuak
 
 Installer:
   Create Desktop Shortcut: Sortu lasterbide bat mahaigainean

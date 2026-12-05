@@ -25,6 +25,10 @@ class Settings {
     return baseHandlers.settings.mergeSeenPosts(update, getDataScope())
   }
 
+  static mergeHiddenVideos(update, scope) {
+    return baseHandlers.settings.mergeHiddenVideos(update, scope)
+  }
+
   static mergeSeenVideos(update) {
     return baseHandlers.settings.mergeSeenVideos(update, getDataScope())
   }

@@ -328,6 +328,20 @@ Subscriptions:
     Content Tabs: כרטיסיות תוכן פלטפורמות
     Unfollow: הפסקת המעקב
     Invalid Channel On Platforms: יש להזין כתובת של דף ערוץ ב־{platforms}.
+  Hidden Videos:
+    Hidden Videos: סרטונים מוסתרים
+    Description: סרטונים שבחרת לא לצפות בהם. הם לא יופיעו במינויים שלך עד שתציג אותם שוב. הרשימה נשמרת במכשיר זה ונכללת בגיבויים שלו.
+    Empty: לא הסתרת אף סרטון
+    Hide: לא רוצה לצפות
+    Unhide: הצגה
+    Video hidden: הסרטון הוסתר
+    Video unhidden: הסרטון מוצג שוב
+    Could not save: לא ניתן לשמור את הסרטונים המוסתרים
+  Left to Watch:
+    Left to Watch: נותרו לצפייה
+    Count: "נותרו לצפייה: {count}"
+    Nothing left: לא נותר דבר לצפייה
+    Since: נספר החל מ־
 Trending:
   Music: מוזיקה
   Load Error: לא ניתן לטעון את התוכן החם.
@@ -3083,6 +3097,7 @@ KeyboardShortcutPrompt:
   New Incognito Tab: יצירת כרטיסיית גלישה בסתר חדשה
   Shortcuts Label: קיצורים
   Refresh Subscriptions: רענון פיד המינויים
+  Hide or Unhide Video: הסתרה או הצגה של סרטון המינוי שנבחר
 CommandPalette:
   Title: לוח הפקודות
   Open: פתיחת לוח הפקודות
@@ -3428,6 +3443,7 @@ Mobile Navigation:
   more: "עוד"
   twitch: "Twitch"
   notes: "הערות"
+  subscriptions/hidden: מוסתרים
 
 Installer:
   Create Desktop Shortcut: יצירת קיצור דרך בשולחן העבודה
