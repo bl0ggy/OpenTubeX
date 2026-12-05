@@ -611,6 +611,20 @@ export function parsePlaylistPage(data) {
  */
 
 /**
+ * How far into its video a tile's red progress bar reaches, in percent, or
+ * null without one. YouTube draws it from the watch position it stored.
+ * @param {any} tile
+ * @returns {number | null}
+ */
+export function tileResumePercent(tile) {
+  const overlays = tile?.header?.tileHeaderRenderer?.thumbnailOverlays ?? []
+  const percent = overlays
+    .map(overlay => overlay?.thumbnailOverlayResumePlaybackRenderer?.percentDurationWatched)
+    .find(value => Number.isFinite(value))
+  return percent ?? null
+}
+
+/**
  * A page of the account's watch history, newest first, with an entry for
  * each time a video was watched. The TV app shows no watch times. The page
  * header has the button that pauses or turns on the history.
@@ -628,7 +642,16 @@ export function parseWatchHistoryPage(data) {
     const video = parseTile(tile)
     if (!video) return []
     const { videoId, title, author, lengthSeconds, liveNow } = video
-    return [{ videoId, title, author, authorId: tileChannelId(tile), lengthSeconds, liveNow }]
+    const percentWatched = tileResumePercent(tile)
+    return [{
+      videoId,
+      title,
+      author,
+      authorId: tileChannelId(tile),
+      lengthSeconds,
+      liveNow,
+      ...(percentWatched !== null ? { percentWatched } : {}),
+    }]
   })
   const continuation = grid?.continuations
     ?.map(entry => entry?.nextContinuationData?.continuation)
@@ -710,7 +733,26 @@ export function isCommentActionSuccessful(data, action, commentId) {
  * @returns {string | null}
  */
 export function parseWatchHistoryUrl(data) {
+  return trackingUrl(data, 'videostatsPlaybackUrl')
+}
+
+/**
+ * The ping that reports how far the video was watched, which YouTube keeps as
+ * its watch position. Not documented, see `probeYouTubeWatchTime`.
+ * @param {any} data TV `player` response
+ * @returns {string | null}
+ */
+export function parseWatchTimeUrl(data) {
+  return trackingUrl(data, 'videostatsWatchtimeUrl')
+}
+
+/**
+ * @param {any} data TV `player` response
+ * @param {'videostatsPlaybackUrl' | 'videostatsWatchtimeUrl'} key
+ * @returns {string | null}
+ */
+function trackingUrl(data, key) {
   if (data?.playabilityStatus?.status !== 'OK') return null
-  const url = data.playbackTracking?.videostatsPlaybackUrl?.baseUrl
+  const url = data.playbackTracking?.[key]?.baseUrl
   return typeof url === 'string' && url.startsWith('https://') ? url : null
 }
