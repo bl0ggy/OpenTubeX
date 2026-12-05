@@ -929,12 +929,15 @@ export async function probeYouTubeWatchTime(videoId, positionSeconds) {
   })
   const timestamp = await signatureTimestamp
 
-  return await withAccount(async innertube => {
-    const readPercent = async () => {
-      const page = await browse(innertube, { browseId: 'FEhistory' }, parseWatchHistoryPage)
-      return page.videos.find(video => video.videoId === videoId)?.percentWatched ?? null
-    }
-    const before = await readPercent()
+  // The history page needs the TV client, and the pings the Tizen one, as for
+  // `getYouTubeWatchHistory` and `addToYouTubeWatchHistory`.
+  const readPercent = () => withAccount(async innertube => {
+    const page = await browse(innertube, { browseId: 'FEhistory' }, parseWatchHistoryPage)
+    return page.videos.find(video => video.videoId === videoId)?.percentWatched ?? null
+  }, { account })
+  const before = await readPercent()
+
+  const result = await withAccount(async innertube => {
     const data = await requestPlayer(innertube, videoId, timestamp)
     const playbackUrl = parseWatchHistoryUrl(data)
     const watchTimeUrl = parseWatchTimeUrl(data)
@@ -967,11 +970,12 @@ export async function probeYouTubeWatchTime(videoId, positionSeconds) {
       final: '1',
     }), { headers })
 
-    // YouTube stores the position a moment after the ping.
-    await new Promise(resolve => setTimeout(resolve, 5000))
-    const after = await readPercent()
-    return { before, after, expected: Math.round(Number(position) / lengthSeconds * 100), status: watched.status }
+    return { expected: Math.round(Number(position) / lengthSeconds * 100), status: watched.status }
   }, { userAgent: 'tizen', account, client: TIZEN_CLIENT })
+
+  // YouTube stores the position a moment after the ping.
+  await new Promise(resolve => setTimeout(resolve, 5000))
+  return { before, after: await readPercent(), ...result }
 }
 
 if (process.env.NODE_ENV === 'development' && typeof window !== 'undefined') {
