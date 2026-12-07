@@ -36,6 +36,8 @@
       :class="{ grid: layout === 'grid', list: layout === 'list', watched: showWatchedStyle && watchProgress?.watched }"
       @contextmenu="openContextMenu"
       @keydown="handleTileKeydown"
+      @pointerenter="hoveredTileShortcuts.onPointerenter"
+      @pointerleave="hoveredTileShortcuts.onPointerleave"
       @pointerdown="startMenuHold"
       @pointermove="moveMenuHold"
       @pointerup="cancelMenuHold"
@@ -324,7 +326,7 @@ import {
   ERROR_TOAST_ICON
 } from '../../helpers/utils'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
-import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
+import { isTileMarkShortcut, tileKeyboardShortcutsKey, useHoveredTileShortcuts } from '../../helpers/tileNavigation'
 import { useIncognitoTab } from '../../tabs/TabContext'
 import { getPlatform, getPlatformCategoryRoute, getPlatformChannelRoute, PLATFORM_ICONS } from '../../../platforms/index'
 import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
@@ -938,6 +940,12 @@ const tileKeyboardShortcuts = inject(tileKeyboardShortcutsKey, false)
 
 function handleTileKeydown(event) {
   if (handleMenuKeydown(event)) return
+  handleTileShortcut(event)
+}
+
+const hoveredTileShortcuts = useHoveredTileShortcuts(() => tileKeyboardShortcuts, handleTileShortcut)
+
+function handleTileShortcut(event) {
   if (tileKeyboardShortcuts && isTileMarkShortcut(event)) {
     // Like the menu, a new item is marked as seen first.
     event.preventDefault()

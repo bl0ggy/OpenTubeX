@@ -1,5 +1,6 @@
 // @ts-check
 import { KeyboardShortcuts } from '../../constants.js'
+import { onBeforeUnmount } from 'vue'
 import { matchesKeyboardShortcut } from './keyboardShortcuts.js'
 
 /**
@@ -37,6 +38,7 @@ function isTileKeyboardEvent(event) {
 export function isTileMarkShortcut(event) {
   return !event.repeat &&
     isTileKeyboardEvent(event) &&
+    !isAnotherTileHovered(event) &&
     matchesKeyboardShortcut(event, KeyboardShortcuts.APP.SITUATIONAL.MARK_SEEN_OR_WATCHED)
 }
 
@@ -49,7 +51,66 @@ export function isTileMarkShortcut(event) {
 export function isTileHideShortcut(event) {
   return !event.repeat &&
     isTileKeyboardEvent(event) &&
+    !isAnotherTileHovered(event) &&
     matchesKeyboardShortcut(event, KeyboardShortcuts.APP.SITUATIONAL.HIDE_OR_UNHIDE_VIDEO)
+}
+
+/**
+ * The tile under the mouse. Its shortcuts (mark, hide) win over the tile that
+ * has focus, so pressing a key acts on the video being pointed at.
+ * @type {{ element: Element, handler: (event: KeyboardEvent) => void } | null}
+ */
+let hoveredTile = null
+let windowListenerAdded = false
+
+/**
+ * @param {KeyboardEvent} event
+ * @returns {boolean}
+ */
+function isAnotherTileHovered(event) {
+  return hoveredTile !== null &&
+    event.currentTarget instanceof Element &&
+    event.currentTarget !== hoveredTile.element
+}
+
+/**
+ * Keys pressed outside the hovered tile, such as with nothing focused or with
+ * another tile focused, go to the hovered tile's shortcuts.
+ * @param {KeyboardEvent} event
+ */
+function handleWindowKeydown(event) {
+  if (hoveredTile === null || !hoveredTile.element.isConnected) return
+  if (event.target instanceof Node && hoveredTile.element.contains(event.target)) return
+  hoveredTile.handler(event)
+}
+
+/**
+ * Lets a tile take its keyboard shortcuts while the mouse is over it. Bind the
+ * returned handlers on the element that handles the tile's keydown.
+ * @param {() => boolean} enabled
+ * @param {(event: KeyboardEvent) => void} handler
+ */
+export function useHoveredTileShortcuts(enabled, handler) {
+  /** @type {Element | null} */
+  let element = null
+  const clear = () => {
+    if (hoveredTile !== null && hoveredTile.element === element) hoveredTile = null
+    element = null
+  }
+  onBeforeUnmount(clear)
+  return {
+    /** @param {PointerEvent} event */
+    onPointerenter(event) {
+      if (event.pointerType !== 'mouse' || !enabled() || !(event.currentTarget instanceof Element)) return
+      if (!windowListenerAdded) {
+        window.addEventListener('keydown', handleWindowKeydown)
+        windowListenerAdded = true
+      }
+      element = event.currentTarget
+      hoveredTile = { element, handler }
+    },
+    onPointerleave: clear,
+  }
 }
 
 /** @typedef {'up' | 'down' | 'previous' | 'next'} TileDirection */

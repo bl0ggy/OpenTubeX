@@ -69,9 +69,13 @@ test('a hidden subscription video leaves the feeds, is listed on the Hidden vide
   await expect(panel.locator('.leftToWatchToggle')).toContainText('Left to watch: 2')
   await expect(panel.locator('.ft-list-video .title')).toHaveText(['Video to hide', 'Video to keep'])
 
-  await toHide.locator('.title').click({ button: 'right' })
-  await page.locator('.contextMenu').getByRole('menuitem', { name: "Don't Want to Watch" }).click()
+  // The shortcut hides the video under the mouse, even with another one focused
+  await panel.locator('.ft-list-video').filter({ hasText: 'Video to keep' }).locator('a.title').focus()
+  await toHide.hover()
+  await page.keyboard.press('x')
   await expect(toHide).toHaveCount(0)
+  await expect(page.getByText('Video hidden: Video to hide')).toBeVisible()
+  await expect(panel.getByText('Video to keep')).toBeVisible()
   await expect(panel.locator('.leftToWatchToggle')).toContainText('Left to watch: 1')
   // Nor does the New feed list it
   await page.getByRole('tab', { name: 'New', exact: true }).click()

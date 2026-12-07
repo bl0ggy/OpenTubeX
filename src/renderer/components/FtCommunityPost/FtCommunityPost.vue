@@ -4,6 +4,8 @@
     :appearance="appearance"
     :class="embedded ? 'sharedPostCard' : ['ft-list-item', 'outside', { list: listType === 'list', grid: listType !== 'list' }]"
     @keydown="handleTileKeydown"
+    @pointerenter="hoveredTileShortcuts.onPointerenter"
+    @pointerleave="hoveredTileShortcuts.onPointerleave"
   >
     <div
       class="author-div"
@@ -313,7 +315,7 @@ import { linkifyDescription } from '../../helpers/descriptionLinks'
 import { escapeHTML } from '../../helpers/feed-metadata'
 import { getPostText } from './postText'
 import { loadSwiperModules } from './swiperLoader'
-import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
+import { isTileMarkShortcut, tileKeyboardShortcutsKey, useHoveredTileShortcuts } from '../../helpers/tileNavigation'
 
 const props = defineProps({
   data: {
@@ -415,6 +417,8 @@ function handleTileKeydown(event) {
     handleOptionsClick('markAsSeen')
   }
 }
+
+const hoveredTileShortcuts = useHoveredTileShortcuts(() => !props.embedded && tileKeyboardShortcuts, handleTileKeydown)
 
 /**
  * @param {string} option
