@@ -332,8 +332,8 @@ Subscriptions:
     Empty: 你还没有隐藏任何视频
     Hide: 不想看
     Unhide: 重新显示
-    Video hidden: 已隐藏视频
-    Video unhidden: 已重新显示视频
+    Video hidden: "已隐藏视频: {title}"
+    Video unhidden: "已重新显示视频: {title}"
     Could not save: 无法保存已隐藏的视频
   Left to Watch:
     Left to Watch: 待观看

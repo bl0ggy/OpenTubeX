@@ -332,8 +332,8 @@ Subscriptions:
     Empty: Du har inte dolt några videor
     Hide: Vill inte titta
     Unhide: Visa igen
-    Video hidden: Video dold
-    Video unhidden: Video visas igen
+    Video hidden: "Video dold: {title}"
+    Video unhidden: "Video visas igen: {title}"
     Could not save: Det gick inte att spara dina dolda videor
   Left to Watch:
     Left to Watch: Kvar att titta på

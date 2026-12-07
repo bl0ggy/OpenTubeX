@@ -175,8 +175,8 @@ Subscriptions:
     Empty: Nie ukryto żadnych filmów
     Hide: Nie chcę oglądać
     Unhide: Pokaż
-    Video hidden: Film ukryty
-    Video unhidden: Film ponownie widoczny
+    Video hidden: "Film ukryty: {title}"
+    Video unhidden: "Film ponownie widoczny: {title}"
     Could not save: Nie udało się zapisać ukrytych filmów
   Left to Watch:
     Left to Watch: Do obejrzenia

@@ -305,8 +305,8 @@ Subscriptions:
     Empty: Vous n'avez masqué aucune vidéo
     Hide: Pas envie de regarder
     Unhide: Réafficher
-    Video hidden: Vidéo masquée
-    Video unhidden: Vidéo réaffichée
+    Video hidden: "Vidéo masquée : {title}"
+    Video unhidden: "Vidéo réaffichée : {title}"
     Could not save: Impossible d'enregistrer vos vidéos masquées
   Left to Watch:
     Left to Watch: Reste à regarder

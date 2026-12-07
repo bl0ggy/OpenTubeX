@@ -332,8 +332,8 @@ Subscriptions:
     Empty: Heç bir video gizlətməmisiniz
     Hide: İzləmək istəmirəm
     Unhide: Göstər
-    Video hidden: Video gizlədildi
-    Video unhidden: Video yenidən göstərildi
+    Video hidden: "Video gizlədildi: {title}"
+    Video unhidden: "Video yenidən göstərildi: {title}"
     Could not save: Gizlədilmiş videolar saxlanıla bilmədi
   Left to Watch:
     Left to Watch: İzləniləcək qalan

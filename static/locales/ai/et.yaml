@@ -264,8 +264,8 @@ Subscriptions:
     Empty: Sa pole ühtegi videot peitnud
     Hide: Ei taha vaadata
     Unhide: Näita
-    Video hidden: Video peidetud
-    Video unhidden: Video uuesti nähtav
+    Video hidden: "Video peidetud: {title}"
+    Video unhidden: "Video uuesti nähtav: {title}"
     Could not save: Peidetud videoid ei õnnestunud salvestada
   Left to Watch:
     Left to Watch: Vaatamata

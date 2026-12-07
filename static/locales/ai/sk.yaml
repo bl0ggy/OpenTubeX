@@ -332,8 +332,8 @@ Subscriptions:
     Empty: Nemáte žiadne skryté videá
     Hide: Nechcem pozerať
     Unhide: Zobraziť
-    Video hidden: Video skryté
-    Video unhidden: Video znova zobrazené
+    Video hidden: "Video skryté: {title}"
+    Video unhidden: "Video znova zobrazené: {title}"
     Could not save: Skryté videá sa nepodarilo uložiť
   Left to Watch:
     Left to Watch: Zostáva pozrieť

@@ -370,8 +370,8 @@ Subscriptions:
     Empty: آپ نے کوئی ویڈیو نہیں چھپائی
     Hide: دیکھنا نہیں چاہتا
     Unhide: دکھائیں
-    Video hidden: ویڈیو چھپا دی گئی
-    Video unhidden: ویڈیو دوبارہ دکھائی گئی
+    Video hidden: "ویڈیو چھپا دی گئی: {title}"
+    Video unhidden: "ویڈیو دوبارہ دکھائی گئی: {title}"
     Could not save: چھپائی گئی ویڈیوز محفوظ نہیں ہو سکیں
   Left to Watch:
     Left to Watch: دیکھنا باقی

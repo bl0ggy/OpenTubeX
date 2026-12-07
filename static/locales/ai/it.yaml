@@ -332,8 +332,8 @@ Subscriptions:
     Empty: Non hai nascosto nessun video
     Hide: Non mi interessa
     Unhide: Mostra
-    Video hidden: Video nascosto
-    Video unhidden: Video di nuovo visibile
+    Video hidden: "Video nascosto: {title}"
+    Video unhidden: "Video di nuovo visibile: {title}"
     Could not save: Impossibile salvare i video nascosti
   Left to Watch:
     Left to Watch: Da guardare

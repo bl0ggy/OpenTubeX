@@ -334,8 +334,8 @@ Subscriptions:
     Empty: لم تُخفِ أي فيديوهات
     Hide: لا أريد مشاهدته
     Unhide: إظهار
-    Video hidden: تم إخفاء الفيديو
-    Video unhidden: تم إظهار الفيديو
+    Video hidden: "تم إخفاء الفيديو: {title}"
+    Video unhidden: "تم إظهار الفيديو: {title}"
     Could not save: تعذّر حفظ الفيديوهات المخفية
   Left to Watch:
     Left to Watch: المتبقي للمشاهدة

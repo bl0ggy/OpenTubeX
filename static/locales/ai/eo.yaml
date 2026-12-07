@@ -359,8 +359,8 @@ Subscriptions:
     Empty: Vi kaŝis neniun videon
     Hide: Ne volas spekti
     Unhide: Malkaŝi
-    Video hidden: Video kaŝita
-    Video unhidden: Video denove montrita
+    Video hidden: "Video kaŝita: {title}"
+    Video unhidden: "Video denove montrita: {title}"
     Could not save: Ne eblis konservi viajn kaŝitajn videojn
   Left to Watch:
     Left to Watch: Restas por spekti

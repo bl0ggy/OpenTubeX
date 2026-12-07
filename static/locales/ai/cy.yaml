@@ -332,8 +332,8 @@ Subscriptions:
     Empty: Dydych chi ddim wedi cuddio unrhyw fideos
     Hide: Dim eisiau gwylio
     Unhide: Dangos
-    Video hidden: Fideo wedi'i guddio
-    Video unhidden: Fideo wedi'i ddangos eto
+    Video hidden: "Fideo wedi'i guddio: {title}"
+    Video unhidden: "Fideo wedi'i ddangos eto: {title}"
     Could not save: Methu cadw eich fideos cudd
   Left to Watch:
     Left to Watch: Ar ôl i'w gwylio

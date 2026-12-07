@@ -362,8 +362,8 @@ Subscriptions:
     Empty: Niste skrili nobenega videoposnetka
     Hide: Ne želim gledati
     Unhide: Prikaži
-    Video hidden: Videoposnetek skrit
-    Video unhidden: Videoposnetek znova prikazan
+    Video hidden: "Videoposnetek skrit: {title}"
+    Video unhidden: "Videoposnetek znova prikazan: {title}"
     Could not save: Skritih videoposnetkov ni bilo mogoče shraniti
   Left to Watch:
     Left to Watch: Za ogled

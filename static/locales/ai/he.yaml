@@ -334,8 +334,8 @@ Subscriptions:
     Empty: לא הסתרת אף סרטון
     Hide: לא רוצה לצפות
     Unhide: הצגה
-    Video hidden: הסרטון הוסתר
-    Video unhidden: הסרטון מוצג שוב
+    Video hidden: "הסרטון הוסתר: {title}"
+    Video unhidden: "הסרטון מוצג שוב: {title}"
     Could not save: לא ניתן לשמור את הסרטונים המוסתרים
   Left to Watch:
     Left to Watch: נותרו לצפייה

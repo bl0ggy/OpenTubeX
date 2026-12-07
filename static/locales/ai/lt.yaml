@@ -366,8 +366,8 @@ Subscriptions:
     Empty: Nepaslėpėte jokių vaizdo įrašų
     Hide: Nenoriu žiūrėti
     Unhide: Rodyti
-    Video hidden: Vaizdo įrašas paslėptas
-    Video unhidden: Vaizdo įrašas vėl rodomas
+    Video hidden: "Vaizdo įrašas paslėptas: {title}"
+    Video unhidden: "Vaizdo įrašas vėl rodomas: {title}"
     Could not save: Nepavyko išsaugoti paslėptų vaizdo įrašų
   Left to Watch:
     Left to Watch: Liko peržiūrėti

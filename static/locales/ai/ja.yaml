@@ -332,8 +332,8 @@ Subscriptions:
     Empty: 非表示にした動画はありません
     Hide: 見たくない
     Unhide: 再表示
-    Video hidden: 動画を非表示にしました
-    Video unhidden: 動画を再表示しました
+    Video hidden: "動画を非表示にしました: {title}"
+    Video unhidden: "動画を再表示しました: {title}"
     Could not save: 非表示の動画を保存できませんでした
   Left to Watch:
     Left to Watch: 未視聴

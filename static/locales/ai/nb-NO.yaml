@@ -332,8 +332,8 @@ Subscriptions:
     Empty: Du har ikke skjult noen videoer
     Hide: Vil ikke se
     Unhide: Vis igjen
-    Video hidden: Video skjult
-    Video unhidden: Video vist igjen
+    Video hidden: "Video skjult: {title}"
+    Video unhidden: "Video vist igjen: {title}"
     Could not save: Kunne ikke lagre de skjulte videoene
   Left to Watch:
     Left to Watch: Gjenstår å se

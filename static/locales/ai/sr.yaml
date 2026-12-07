@@ -336,8 +336,8 @@ Subscriptions:
     Empty: Нисте сакрили ниједан видео
     Hide: Не желим да гледам
     Unhide: Прикажи
-    Video hidden: Видео је сакривен
-    Video unhidden: Видео је поново приказан
+    Video hidden: "Видео је сакривен: {title}"
+    Video unhidden: "Видео је поново приказан: {title}"
     Could not save: Чување скривених видео снимака није успело
   Left to Watch:
     Left to Watch: Преостало за гледање

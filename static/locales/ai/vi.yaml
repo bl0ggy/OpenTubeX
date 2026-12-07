@@ -332,8 +332,8 @@ Subscriptions:
     Empty: Bạn chưa ẩn video nào
     Hide: Không muốn xem
     Unhide: Hiện lại
-    Video hidden: Đã ẩn video
-    Video unhidden: Đã hiện lại video
+    Video hidden: "Đã ẩn video: {title}"
+    Video unhidden: "Đã hiện lại video: {title}"
     Could not save: Không thể lưu các video đã ẩn
   Left to Watch:
     Left to Watch: Còn lại để xem

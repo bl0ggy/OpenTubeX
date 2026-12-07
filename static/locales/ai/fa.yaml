@@ -351,8 +351,8 @@ Subscriptions:
     Empty: هیچ ویدیویی را پنهان نکرده‌اید
     Hide: نمی‌خواهم تماشا کنم
     Unhide: نمایش
-    Video hidden: ویدیو پنهان شد
-    Video unhidden: ویدیو دوباره نمایش داده شد
+    Video hidden: "ویدیو پنهان شد: {title}"
+    Video unhidden: "ویدیو دوباره نمایش داده شد: {title}"
     Could not save: ذخیرهٔ ویدیوهای پنهان ممکن نشد
   Left to Watch:
     Left to Watch: باقی‌مانده برای تماشا

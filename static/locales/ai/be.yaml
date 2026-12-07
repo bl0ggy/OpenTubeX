@@ -347,8 +347,8 @@ Subscriptions:
     Empty: Вы не схавалі ніводнага відэа
     Hide: Не хачу глядзець
     Unhide: Паказаць
-    Video hidden: Відэа схавана
-    Video unhidden: Відэа зноў паказана
+    Video hidden: "Відэа схавана: {title}"
+    Video unhidden: "Відэа зноў паказана: {title}"
     Could not save: Не ўдалося захаваць схаваныя відэа
   Left to Watch:
     Left to Watch: Засталося паглядзець

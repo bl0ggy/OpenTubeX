@@ -332,8 +332,8 @@ Subscriptions:
     Empty: Δεν έχετε κρύψει κανένα βίντεο
     Hide: Δεν θέλω να το δω
     Unhide: Εμφάνιση
-    Video hidden: Το βίντεο κρύφτηκε
-    Video unhidden: Το βίντεο εμφανίζεται ξανά
+    Video hidden: "Το βίντεο κρύφτηκε: {title}"
+    Video unhidden: "Το βίντεο εμφανίζεται ξανά: {title}"
     Could not save: Δεν ήταν δυνατή η αποθήκευση των κρυφών βίντεο
   Left to Watch:
     Left to Watch: Απομένουν για προβολή

@@ -334,8 +334,8 @@ Subscriptions:
     Empty: Non agochaches ningún vídeo
     Hide: Non o quero ver
     Unhide: Mostrar
-    Video hidden: Vídeo agochado
-    Video unhidden: Vídeo mostrado de novo
+    Video hidden: "Vídeo agochado: {title}"
+    Video unhidden: "Vídeo mostrado de novo: {title}"
     Could not save: Non se puideron gardar os vídeos agochados
   Left to Watch:
     Left to Watch: Por ver

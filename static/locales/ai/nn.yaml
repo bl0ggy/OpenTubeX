@@ -332,8 +332,8 @@ Subscriptions:
     Empty: Du har ikkje gøymt nokon videoar
     Hide: Vil ikkje sjå
     Unhide: Vis igjen
-    Video hidden: Video gøymd
-    Video unhidden: Video vist igjen
+    Video hidden: "Video gøymd: {title}"
+    Video unhidden: "Video vist igjen: {title}"
     Could not save: Kunne ikkje lagre dei gøymde videoane
   Left to Watch:
     Left to Watch: Att å sjå

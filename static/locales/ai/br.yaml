@@ -332,8 +332,8 @@ Subscriptions:
     Empty: N'ho peus kuzhet video ebet
     Hide: N'am eus ket c'hoant da sellet
     Unhide: Diskouez
-    Video hidden: Video kuzhet
-    Video unhidden: Video diskouezet en-dro
+    Video hidden: "Video kuzhet: {title}"
+    Video unhidden: "Video diskouezet en-dro: {title}"
     Could not save: N'haller ket enrollañ ar videoioù kuzhet
   Left to Watch:
     Left to Watch: Da sellet c'hoazh

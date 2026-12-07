@@ -344,8 +344,8 @@ Subscriptions:
     Empty: நீங்கள் எந்தக் காணொளியையும் மறைக்கவில்லை
     Hide: பார்க்க விரும்பவில்லை
     Unhide: காட்டு
-    Video hidden: காணொளி மறைக்கப்பட்டது
-    Video unhidden: காணொளி மீண்டும் காட்டப்பட்டது
+    Video hidden: "காணொளி மறைக்கப்பட்டது: {title}"
+    Video unhidden: "காணொளி மீண்டும் காட்டப்பட்டது: {title}"
     Could not save: மறைக்கப்பட்ட காணொளிகளைச் சேமிக்க முடியவில்லை
   Left to Watch:
     Left to Watch: பார்க்க மீதமுள்ளவை

@@ -402,8 +402,8 @@ Subscriptions:
     Empty: You have not hidden any videos
     Hide: Don't Want to Watch
     Unhide: Unhide
-    Video hidden: Video hidden
-    Video unhidden: Video unhidden
+    Video hidden: "Video hidden: {title}"
+    Video unhidden: "Video unhidden: {title}"
     Could not save: Could not save your hidden videos
   Left to Watch:
     Left to Watch: Left to watch

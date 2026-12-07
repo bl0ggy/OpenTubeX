@@ -19,10 +19,11 @@ export async function setSubscriptionVideosHidden(videos, hidden) {
     return
   }
   const { t } = i18n.global
+  const title = targets.map(video => video.title || video.videoId).join(', ')
   showToast({
     message: hidden
-      ? t('Subscriptions.Hidden Videos.Video hidden')
-      : t('Subscriptions.Hidden Videos.Video unhidden'),
+      ? t('Subscriptions.Hidden Videos.Video hidden', { title })
+      : t('Subscriptions.Hidden Videos.Video unhidden', { title }),
     time: 5000,
     icon: ['fas', hidden ? 'eye-slash' : 'eye'],
     buttons: [{

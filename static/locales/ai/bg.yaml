@@ -322,8 +322,8 @@ Subscriptions:
     Empty: Не сте скрили видеоклипове
     Hide: Не искам да гледам
     Unhide: Показване
-    Video hidden: Видеоклипът е скрит
-    Video unhidden: Видеоклипът е показан отново
+    Video hidden: "Видеоклипът е скрит: {title}"
+    Video unhidden: "Видеоклипът е показан отново: {title}"
     Could not save: Скритите видеоклипове не можаха да бъдат запазени
   Left to Watch:
     Left to Watch: Остава за гледане

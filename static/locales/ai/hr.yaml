@@ -334,8 +334,8 @@ Subscriptions:
     Empty: Niste sakrili nijedan videozapis
     Hide: Ne želim gledati
     Unhide: Prikaži
-    Video hidden: Videozapis skriven
-    Video unhidden: Videozapis ponovno prikazan
+    Video hidden: "Videozapis skriven: {title}"
+    Video unhidden: "Videozapis ponovno prikazan: {title}"
     Could not save: Spremanje skrivenih videozapisa nije uspjelo
   Left to Watch:
     Left to Watch: Preostalo za gledanje

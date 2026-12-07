@@ -332,8 +332,8 @@ Subscriptions:
     Empty: Anda belum menyembunyikan video apa pun
     Hide: Tidak ingin menonton
     Unhide: Tampilkan
-    Video hidden: Video disembunyikan
-    Video unhidden: Video ditampilkan lagi
+    Video hidden: "Video disembunyikan: {title}"
+    Video unhidden: "Video ditampilkan lagi: {title}"
     Could not save: Tidak dapat menyimpan video tersembunyi
   Left to Watch:
     Left to Watch: Belum ditonton

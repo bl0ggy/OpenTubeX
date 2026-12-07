@@ -332,8 +332,8 @@ Subscriptions:
     Empty: Ez duzu bideorik ezkutatu
     Hide: Ez dut ikusi nahi
     Unhide: Erakutsi
-    Video hidden: Bideoa ezkutatu da
-    Video unhidden: Bideoa berriro erakutsi da
+    Video hidden: "Bideoa ezkutatu da: {title}"
+    Video unhidden: "Bideoa berriro erakutsi da: {title}"
     Could not save: Ezin izan dira ezkutatutako bideoak gorde
   Left to Watch:
     Left to Watch: Ikusteko

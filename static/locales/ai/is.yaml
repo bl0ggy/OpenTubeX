@@ -332,8 +332,8 @@ Subscriptions:
     Empty: Þú hefur ekki falið nein myndbönd
     Hide: Vil ekki horfa
     Unhide: Sýna
-    Video hidden: Myndband falið
-    Video unhidden: Myndband sýnt aftur
+    Video hidden: "Myndband falið: {title}"
+    Video unhidden: "Myndband sýnt aftur: {title}"
     Could not save: Ekki tókst að vista falin myndbönd
   Left to Watch:
     Left to Watch: Eftir að horfa

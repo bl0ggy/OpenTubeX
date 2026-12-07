@@ -334,8 +334,8 @@ Subscriptions:
     Empty: Je hebt geen video's verborgen
     Hide: Wil ik niet zien
     Unhide: Weer tonen
-    Video hidden: Video verborgen
-    Video unhidden: Video weer zichtbaar
+    Video hidden: "Video verborgen: {title}"
+    Video unhidden: "Video weer zichtbaar: {title}"
     Could not save: Kan je verborgen video's niet opslaan
   Left to Watch:
     Left to Watch: Nog te kijken

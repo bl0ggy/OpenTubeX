@@ -291,8 +291,8 @@ Subscriptions:
     Empty: Вы не скрыли ни одного видео
     Hide: Не хочу смотреть
     Unhide: Показать
-    Video hidden: Видео скрыто
-    Video unhidden: Видео снова показано
+    Video hidden: "Видео скрыто: {title}"
+    Video unhidden: "Видео снова показано: {title}"
     Could not save: Не удалось сохранить скрытые видео
   Left to Watch:
     Left to Watch: Осталось посмотреть

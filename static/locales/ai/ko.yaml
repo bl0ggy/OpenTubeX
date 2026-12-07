@@ -348,8 +348,8 @@ Subscriptions:
     Empty: 숨긴 동영상이 없습니다
     Hide: 보고 싶지 않음
     Unhide: 다시 표시
-    Video hidden: 동영상을 숨겼습니다
-    Video unhidden: 동영상을 다시 표시했습니다
+    Video hidden: "동영상을 숨겼습니다: {title}"
+    Video unhidden: "동영상을 다시 표시했습니다: {title}"
     Could not save: 숨긴 동영상을 저장할 수 없습니다
   Left to Watch:
     Left to Watch: 남은 동영상

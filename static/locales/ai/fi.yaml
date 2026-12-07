@@ -332,8 +332,8 @@ Subscriptions:
     Empty: Et ole piilottanut yhtään videota
     Hide: En halua katsoa
     Unhide: Näytä
-    Video hidden: Video piilotettu
-    Video unhidden: Video palautettu näkyviin
+    Video hidden: "Video piilotettu: {title}"
+    Video unhidden: "Video palautettu näkyviin: {title}"
     Could not save: Piilotettuja videoita ei voitu tallentaa
   Left to Watch:
     Left to Watch: Katsomatta

@@ -381,8 +381,8 @@ Subscriptions:
     Empty: Jy het nog geen video's versteek nie
     Hide: Wil nie kyk nie
     Unhide: Wys weer
-    Video hidden: Video versteek
-    Video unhidden: Video weer gewys
+    Video hidden: "Video versteek: {title}"
+    Video unhidden: "Video weer gewys: {title}"
     Could not save: Kon nie jou versteekte video's stoor nie
   Left to Watch:
     Left to Watch: Nog om te kyk

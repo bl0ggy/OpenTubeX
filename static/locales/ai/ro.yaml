@@ -332,8 +332,8 @@ Subscriptions:
     Empty: Nu ai ascuns niciun videoclip
     Hide: Nu vreau să vizionez
     Unhide: Afișează
-    Video hidden: Videoclip ascuns
-    Video unhidden: Videoclip afișat din nou
+    Video hidden: "Videoclip ascuns: {title}"
+    Video unhidden: "Videoclip afișat din nou: {title}"
     Could not save: Videoclipurile ascunse nu au putut fi salvate
   Left to Watch:
     Left to Watch: De vizionat

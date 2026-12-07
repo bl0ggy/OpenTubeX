@@ -332,8 +332,8 @@ Subscriptions:
     Empty: Még nem rejtettél el videót
     Hide: Nem akarom megnézni
     Unhide: Megjelenítés
-    Video hidden: Videó elrejtve
-    Video unhidden: Videó újra megjelenítve
+    Video hidden: "Videó elrejtve: {title}"
+    Video unhidden: "Videó újra megjelenítve: {title}"
     Could not save: Nem sikerült menteni az elrejtett videókat
   Left to Watch:
     Left to Watch: Megnézendő

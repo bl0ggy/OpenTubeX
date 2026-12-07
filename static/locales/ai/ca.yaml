@@ -380,8 +380,8 @@ Subscriptions:
     Empty: No has amagat cap vídeo
     Hide: No el vull veure
     Unhide: Mostra
-    Video hidden: Vídeo amagat
-    Video unhidden: Vídeo tornat a mostrar
+    Video hidden: "Vídeo amagat: {title}"
+    Video unhidden: "Vídeo tornat a mostrar: {title}"
     Could not save: No s'han pogut desar els vídeos amagats
   Left to Watch:
     Left to Watch: Per veure
