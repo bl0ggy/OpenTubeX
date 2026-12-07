@@ -595,7 +595,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     newSubscriptionFeedSortBy: 'newest',
     // Excluded rather than included types, so the New feed shows new types by default
     newSubscriptionFeedExcludedTypes: [],
-    subscriptionFeedAutoRefreshInterval: '0',
+    subscriptionFeedAutoRefreshInterval: '3600000',
     subscriptionShortsAutoRefreshInterval: '0',
     subscriptionLiveAutoRefreshInterval: '0',
     subscriptionPostsAutoRefreshInterval: '0',

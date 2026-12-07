@@ -50,6 +50,7 @@ import {
   showToastOnAllTabs,
 } from './utils'
 import { getSubscriptionsForFeed, listsSubscriptionChannelError } from './subscription-channels'
+import { isAppHidden } from './appVisibility'
 import { filterSubscriptionsForFeed } from './subscription-groups'
 import {
   applyRssPremiereVerdict,
@@ -119,7 +120,7 @@ export function holdsSubscriptionRefreshLock() {
 let activeRefresh = null
 let nextRefreshId = 0
 /**
- * Controls the collaboration checks that run after a video refresh, if any.
+ * Controls the background collaboration check that is running, if any.
  * @type {AbortController | null}
  */
 let collaborationChecks = null
@@ -143,7 +144,6 @@ const SUBSCRIPTION_FETCH_BATCH_DELAY_MS = 2000
 const SUBSCRIPTION_FETCH_CONCURRENCY = 8
 const RSS_ENRICHMENT_CONCURRENCY = 3
 const RSS_ENRICHMENT_TIMEOUT_MS = 15_000
-const COLLABORATION_CHECK_CONCURRENCY = 2
 const COLLABORATION_CHECK_TIMEOUT_MS = 30_000
 // YouTube's RSS feeds list a channel's 15 newest uploads
 const RSS_FEED_ENTRY_COUNT = 15
@@ -775,63 +775,95 @@ function includesSubscriptionCollaborations() {
 }
 
 /**
- * After a video refresh, loads the Home tabs of a few channels that are due
- * for a collaboration check, see `selectSubscriptionCollaborationChecks`. The
- * refresh does not wait for this, and cancelling a refresh stops it. A failed
- * check is retried after the next refresh. Automatic downloads need the
- * refresh lock on desktop, so the found collaborations are downloaded by the
- * channel's next refresh, which passes them on with its cached entries.
- * @param {{ id: string }[]} channels
+ * Loads one channel's Home tab and stores the collaborations it lists.
+ * @param {{ id: string }} channel
+ * @param {AbortSignal} signal
  */
-async function checkSubscriptionCollaborations(channels) {
-  if (collaborationChecks !== null || !includesSubscriptionCollaborations()) return
-  const due = selectSubscriptionCollaborationChecks(channels, store.getters.getVideoCache, Date.now(), failedCollaborationChecks)
-  if (due.length === 0) return
+async function checkChannelCollaborations(channel, signal) {
+  await waitForPlaybackStartup(signal)
+  if (signal.aborted || !includesSubscriptionCollaborations()) return
 
-  const controller = new AbortController()
-  collaborationChecks = controller
-  const { signal } = controller
+  let collaborations
   try {
-    await mapConcurrently(due, COLLABORATION_CHECK_CONCURRENCY, async channel => {
-      await waitForPlaybackStartup(signal)
-      if (signal.aborted || !includesSubscriptionCollaborations()) return
-
-      let collaborations
-      try {
-        collaborations = await getLocalChannelCollaborations(
-          channel.id,
-          AbortSignal.any([signal, AbortSignal.timeout(COLLABORATION_CHECK_TIMEOUT_MS)])
-        )
-      } catch (error) {
-        if (!signal.aborted) {
-          failedCollaborationChecks.set(channel.id, Date.now())
-          console.warn(`Failed to load the collaborations of ${channel.id}:`, error)
-        }
-        return
-      }
-      if (signal.aborted) return
-      failedCollaborationChecks.delete(channel.id)
-
-      const videos = await store.dispatch('updateSubscriptionCollaborationsByChannel', {
-        channelId: channel.id,
-        collaborations
-      })
-      if (videos == null) return
-      reportSubscriptionUploads(channel.id, 'videos', videos)
-      notifySubscriptionChannelRefreshed('videos')
-    })
-  } finally {
-    collaborationChecks = null
+    collaborations = await getLocalChannelCollaborations(
+      channel.id,
+      AbortSignal.any([signal, AbortSignal.timeout(COLLABORATION_CHECK_TIMEOUT_MS)])
+    )
+  } catch (error) {
+    if (!signal.aborted) {
+      failedCollaborationChecks.set(channel.id, Date.now())
+      console.warn(`Failed to load the collaborations of ${channel.id}:`, error)
+    }
+    return
   }
+  if (signal.aborted) return
+  failedCollaborationChecks.delete(channel.id)
+
+  const videos = await store.dispatch('updateSubscriptionCollaborationsByChannel', {
+    channelId: channel.id,
+    collaborations
+  })
+  if (videos == null) return
+  reportSubscriptionUploads(channel.id, 'videos', videos)
+  notifySubscriptionChannelRefreshed('videos')
+}
+
+/** Time between two background collaboration checks, across every window. */
+const BACKGROUND_COLLABORATION_CHECK_INTERVAL_MS = 2 * 60_000
+const BACKGROUND_COLLABORATION_CHECK_STORAGE_KEY = 'subscriptionCollaborationBackgroundCheckAt'
+
+/**
+ * Checks the most overdue channel of the active profile for collaborations,
+ * if this window is the one whose turn it is. The windows share the time of
+ * the last check, so more windows don't check more often. Skipped while a
+ * refresh or its own checks are running, which store the same feeds.
+ */
+export async function runBackgroundCollaborationCheck() {
+  if (collaborationChecks !== null || activeRefresh !== null || store.getters.getSubscriptionFeedRefreshInProgress ||
+    !includesSubscriptionCollaborations() || (process.env.IS_CAPACITOR && isAppHidden())) return
+  await navigator.locks.request('subscription-collaboration-background-check', { ifAvailable: true }, async lock => {
+    if (lock === null || collaborationChecks !== null) return
+    const now = Date.now()
+    const lastCheckAt = Number(localStorage.getItem(BACKGROUND_COLLABORATION_CHECK_STORAGE_KEY))
+    // A time ahead of the clock is ignored
+    if (lastCheckAt <= now && now - lastCheckAt < BACKGROUND_COLLABORATION_CHECK_INTERVAL_MS) return
+    const profile = store.getters.getActiveProfile
+    const [channel] = selectSubscriptionCollaborationChecks(getSubscriptionsForFeed(profile?.subscriptions ?? [], 'videos'),
+      store.getters.getVideoCache, now, failedCollaborationChecks)
+    if (!channel) return
+    localStorage.setItem(BACKGROUND_COLLABORATION_CHECK_STORAGE_KEY, String(now))
+
+    const controller = new AbortController()
+    collaborationChecks = controller
+    try {
+      await checkChannelCollaborations(channel, controller.signal)
+    } finally {
+      if (collaborationChecks === controller) collaborationChecks = null
+    }
+  })
 }
 
 /**
- * Starts `checkSubscriptionCollaborations` without waiting for it, so the
- * refresh finishes without it.
- * @param {{ id: string }[]} channels
+ * Checks one channel for collaborations every few minutes while the app is
+ * open, so every channel gets its checks without waiting for refreshes.
+ * @returns {() => void} stops the checks
  */
-function startSubscriptionCollaborationChecks(channels) {
-  checkSubscriptionCollaborations(channels).catch(error => console.error(error))
+export function startBackgroundCollaborationChecks() {
+  let stopped = false
+  let timer = null
+  const tick = async () => {
+    try {
+      await runBackgroundCollaborationCheck()
+    } catch (error) {
+      console.error(error)
+    }
+    if (!stopped) timer = setTimeout(tick, BACKGROUND_COLLABORATION_CHECK_INTERVAL_MS)
+  }
+  timer = setTimeout(tick, BACKGROUND_COLLABORATION_CHECK_INTERVAL_MS)
+  return () => {
+    stopped = true
+    clearTimeout(timer)
+  }
 }
 
 /**
@@ -1265,8 +1297,6 @@ async function refreshSubscriptionVideosFromRemoteUnlocked({
     // Cancelled while handing on the cached feeds of the omitted channels
     if (isRefreshCancelled()) return null
     completeSubscriptionRefresh('videos', activeProfile._id)
-    // Channels whose uploads were fetched recently can still be due
-    startSubscriptionCollaborationChecks(requestedChannels)
     return []
   }
 
@@ -1345,7 +1375,6 @@ async function refreshSubscriptionVideosFromRemoteUnlocked({
     }
 
     completeSubscriptionRefresh('videos', activeProfile._id)
-    startSubscriptionCollaborationChecks(requestedChannels)
 
     return []
   } finally {

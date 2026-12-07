@@ -25,7 +25,7 @@ export function createSubscriptionBackgroundService(userDataPath, { onUploads, o
 
   function start() {
     if (worker || stopped) return
-    const child = utilityProcess.fork(path.join(__dirname, 'subscriptionBackgroundWorker.js'), [resultPath], { serviceName: 'Subscription refresh' })
+    const child = utilityProcess.fork(path.join(__dirname, process.env.NODE_ENV === 'development' ? '../../dist/subscriptionBackgroundWorker.js' : 'subscriptionBackgroundWorker.js'), [resultPath], { serviceName: 'Subscription refresh' })
     worker = child
     child.on('message', async message => {
       if (message.type === 'uploads') {

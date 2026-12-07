@@ -45,7 +45,7 @@ const source = (await readFile(new URL('../../src/renderer/helpers/subscriptions
 // platform APIs. Bundler-only imports are supplied in the isolated context.
 function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('Failed to fetch'), webCors = false, backend = 'local', fallbackWorks = false, rssStatus = 200, channelInfo = { has_shorts: true, getShorts: async () => ({ videos: [] }) }, playlistError = null, playlistItems = [], stallChannelProbe = false, channelStatus = rssStatus, scraperError = null, shortPublishDate = '2026-09-06T12:00:00Z', beforeShortMetadata = async () => {}, beforeWrite = async () => {}, finishNative = async () => {}, useRssFeeds = true, channelFeeds = {}, beforeCollaborations = async () => {}, beforeAutomaticDownloads = async () => {} } = {}) {
   const window = new EventTarget()
-  const navigator = { onLine: online }
+  const navigator = { onLine: online, locks: { request: async (_name, _options, callback) => callback({}) } }
   const toasts = []
   const warnings = []
   const copied = []
@@ -116,6 +116,8 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     location: { href: 'https://localhost/', origin: 'https://localhost' },
     setTimeout,
     clearTimeout,
+    localStorage: createMemoryStorage(),
+    isAppHidden: () => false,
     console: { error() {}, warn() {} },
     process: { env: { IS_CAPACITOR: true, SUPPORTS_LOCAL_API: true } },
     store: {
@@ -212,7 +214,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
       init?.signal?.addEventListener('abort', () => reject(createAbortError()), { once: true })
     })
   }
-  vm.runInContext(`${errorStoreSource}\n${filtersSource}\n${source}\nglobalThis.api = { refreshSubscriptionVideosFromRemote, refreshSubscriptionShortsFromRemote, refreshSubscriptionLiveFromRemote, refreshSubscriptionPostsFromRemote, retrySubscriptionChannels, cancelSubscriptionRefresh, updateVideoListAfterProcessing, subscriptionChannelErrors, setSubscriptionChannelError, clearSubscriptionChannelErrors, registerShownSubscriptionErrorBox, notifyNewSubscriptionChannelErrors }`, context)
+  vm.runInContext(`${errorStoreSource}\n${filtersSource}\n${source}\nglobalThis.api = { refreshSubscriptionVideosFromRemote, refreshSubscriptionShortsFromRemote, refreshSubscriptionLiveFromRemote, refreshSubscriptionPostsFromRemote, retrySubscriptionChannels, cancelSubscriptionRefresh, runBackgroundCollaborationCheck, updateVideoListAfterProcessing, subscriptionChannelErrors, setSubscriptionChannelError, clearSubscriptionChannelErrors, registerShownSubscriptionErrorBox, notifyNewSubscriptionChannelErrors }`, context)
   return {
     get details() {
       return [...context.api.subscriptionChannelErrors.values()].flatMap(errors => Object.values(errors).map(error => error.trace)).join('\n')
@@ -222,6 +224,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     ...context.api,
     refresh: context.api[`refreshSubscription${feed}FromRemote`],
     navigator,
+    localStorage: context.localStorage,
     requests,
     fallbackRequests,
     toasts,
@@ -241,6 +244,15 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
 }
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 30))
+
+function createMemoryStorage() {
+  const values = new Map()
+  return {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, String(value)),
+    removeItem: key => values.delete(key),
+  }
+}
 
 test('a mobile feed does not release its refresh promise until native finishing completes', async () => {
   const finishing = Promise.withResolvers()
@@ -308,15 +320,17 @@ test('with Faster Subscription Refresh, a scraper refresh keeps cached feeds who
   assert.deepEqual(app.events, ['completed', 'finished'])
 })
 
-test('with collaborations included, the refresh keeps unchanged feeds and checks due Home tabs after it finished', async () => {
+test('with collaborations included, the refresh keeps unchanged feeds and leaves collaborations to the background checks', async () => {
   const now = Date.now()
   const hour = 3_600_000
-  const homeTabs = Promise.withResolvers()
   const app = createRefresh({
     feed: 'Videos',
     useRssFeeds: false,
-    beforeCollaborations: () => homeTabs.promise,
-    beforeWrite: async key => key === 'updateSubscriptionCollaborationsByChannel' ? [{ videoId: 'stored' }] : undefined,
+    beforeWrite: async (key, value) => {
+      if (key !== 'updateSubscriptionCollaborationsByChannel') return undefined
+      app.getters.getVideoCache[value.channelId] = { ...app.getters.getVideoCache[value.channelId], collaborationsCheckedAt: Date.now() }
+      return [{ videoId: 'stored' }]
+    },
     channelFeeds: { UC0: `<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015"><author><name>Channel</name></author><entry><yt:videoId>known0</yt:videoId><title>Upload</title><link rel="alternate" href="https://www.youtube.com/watch?v=known0"/><published>${new Date(now - hour).toISOString()}</published></entry></feed>` }
   })
   const timestamp = new Date(now - 1_800_000)
@@ -332,67 +346,60 @@ test('with collaborations included, the refresh keeps unchanged feeds and checks
   app.getters.getIncludeSubscriptionCollaborations = true
   app.reconnect()
 
-  // Resolves while the Home tabs are still loading
   await app.refresh({ t: key => key })
-
+  await settle()
   assert.deepEqual(app.events, ['completed', 'finished'])
   assert.equal(app.requests.includes('UC0'), false, 'the Videos tab of an unchanged feed is not loaded')
   assert.equal(app.writes.some(write => write.value?.channelId === 'UC0'), false)
-  assert.deepEqual(app.requests.filter(request => request.startsWith('collaborations:')), ['collaborations:UC0', 'collaborations:UC4'],
-    'never checked channels go first, then the most overdue, with low concurrency')
-  homeTabs.resolve()
-  await settle()
+  assert.equal(app.requests.some(request => request.startsWith('collaborations:')), false, 'a refresh checks no Home tabs')
 
+  await app.runBackgroundCollaborationCheck()
+  await app.runBackgroundCollaborationCheck()
+  assert.deepEqual(app.requests.filter(request => request.startsWith('collaborations:')), ['collaborations:UC0'],
+    'one channel per check, and the next check waits for the interval')
+  for (let i = 0; i < 4; i++) {
+    app.localStorage.removeItem('subscriptionCollaborationBackgroundCheckAt')
+    await app.runBackgroundCollaborationCheck()
+  }
   const checks = app.writes.filter(write => write.key === 'updateSubscriptionCollaborationsByChannel')
   assert.deepEqual(checks.map(write => write.value.channelId), ['UC0', 'UC4', 'UC3'],
-    'channels without cached uploads, checked today, or found without collaborations this week are not due')
+    'never checked channels go first, then the most overdue; channels checked today or found without collaborations this week are not due')
   assert.equal(checks[0].value.collaborations[0].videoId, 'collaboration-UC0')
-  assert.ok(app.reports.filter(report => report === 'UC0:videos').length >= 2, 'stored collaborations are reported for notifications')
+  assert.ok(app.reports.includes('UC0:videos'), 'stored collaborations are reported for notifications')
 })
 
 test('failed and cancelled collaboration checks store nothing', async () => {
-  const homeTabs = Promise.withResolvers()
   const app = createRefresh({
     feed: 'Videos',
     useRssFeeds: false,
     beforeCollaborations: async id => {
-      await homeTabs.promise
       if (id === 'UC0') throw new Error('Home tab failed')
     },
   })
-  app.getters.getVideoCache = Object.fromEntries(Array.from({ length: 6 }, (_, i) => [`UC${i}`, { timestamp: new Date(), videos: [] }]))
+  app.getters.getVideoCache = Object.fromEntries(Array.from({ length: 3 }, (_, i) => [`UC${i}`, { timestamp: new Date(), videos: [] }]))
   app.getters.getIncludeSubscriptionCollaborations = true
   app.reconnect()
 
-  await app.refresh({ t: key => key })
-  assert.deepEqual(app.requests.filter(request => request.startsWith('collaborations:')), ['collaborations:UC0', 'collaborations:UC1'])
-  homeTabs.resolve()
-  await settle()
+  await app.runBackgroundCollaborationCheck()
+  app.localStorage.removeItem('subscriptionCollaborationBackgroundCheckAt')
+  await app.runBackgroundCollaborationCheck()
+  assert.deepEqual(app.requests.filter(request => request.startsWith('collaborations:')), ['collaborations:UC0', 'collaborations:UC1'],
+    'a failed check stays due behind the channels that were due before it failed')
   assert.deepEqual(app.writes.filter(write => write.key === 'updateSubscriptionCollaborationsByChannel').map(write => write.value.channelId),
-    ['UC1', 'UC2', 'UC3', 'UC4', 'UC5'], 'a failed check is not stored, so the channel stays due')
+    ['UC1'], 'a failed check is not stored')
 
-  const cancelled = createRefresh({ feed: 'Videos', useRssFeeds: false, beforeCollaborations: () => settle() })
+  const homeTab = Promise.withResolvers()
+  const cancelled = createRefresh({ feed: 'Videos', useRssFeeds: false, beforeCollaborations: () => homeTab.promise })
   cancelled.getters.getVideoCache = app.getters.getVideoCache
   cancelled.getters.getIncludeSubscriptionCollaborations = true
   cancelled.reconnect()
-  await cancelled.refresh({ t: key => key })
+  const check = cancelled.runBackgroundCollaborationCheck()
+  await settle()
   cancelled.cancelSubscriptionRefresh()
-  await settle()
-  await settle()
-  assert.deepEqual(cancelled.requests.filter(request => request.startsWith('collaborations:')), ['collaborations:UC0', 'collaborations:UC1'])
+  homeTab.resolve()
+  await check
+  assert.deepEqual(cancelled.requests.filter(request => request.startsWith('collaborations:')), ['collaborations:UC0'])
   assert.equal(cancelled.writes.some(write => write.key === 'updateSubscriptionCollaborationsByChannel'), false)
-
-  // Every channel was fetched moments ago, and the refresh is cancelled while
-  // their cached feeds are handed on
-  const omitted = createRefresh({ feed: 'Videos', beforeAutomaticDownloads: async () => omitted.cancelSubscriptionRefresh() })
-  omitted.getters.getVideoCache = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`UC${i}`, { timestamp: new Date(), videos: [] }]))
-  omitted.getters.getFastSubscriptionRefresh = true
-  omitted.getters.getIncludeSubscriptionCollaborations = true
-  omitted.reconnect()
-  assert.equal(await omitted.refresh({ t: key => key, automatic: true }), null)
-  await settle()
-  assert.equal(omitted.events.includes('completed'), false)
-  assert.equal(omitted.requests.some(request => request.startsWith('collaborations:')), false)
 })
 
 test('with Faster Subscription Refresh, automatic refreshes leave out channels fetched moments ago, manual ones load them', async () => {

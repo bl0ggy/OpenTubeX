@@ -10,9 +10,6 @@ export const COLLABORATION_CHECK_INTERVAL_MS = DAY_MS
 /** Channels whose last check found no collaborations are checked this often. */
 export const COLLABORATION_CHECK_INTERVAL_WITHOUT_COLLABORATIONS_MS = 7 * DAY_MS
 
-/** Each video refresh checks at most this many channels. */
-export const COLLABORATION_CHECKS_PER_REFRESH = 12
-
 /**
  * @typedef {{
  *   videos?: Record<string, any>[] | null,
@@ -41,7 +38,7 @@ function getCollaborationCheckDueTime(cacheEntry, now) {
  * the most overdue. Channels without cached uploads wait for their uploads,
  * which the collaborations are stored with. A failed check stays due, but
  * queues behind the channels that were due before it failed, so channels
- * that keep failing don't take every refresh's checks.
+ * that keep failing don't take every check.
  * @template {{ id: string }} T
  * @param {T[]} channels
  * @param {Record<string, VideoCacheEntry | undefined>} videoCache
@@ -56,7 +53,6 @@ export function selectSubscriptionCollaborationChecks(channels, videoCache, now,
     .filter(({ due }) => due <= now)
     .map(({ channel, due }) => ({ channel, order: Math.max(due, failedAt.get(channel.id) ?? -Infinity) }))
     .sort((a, b) => a.order - b.order)
-    .slice(0, COLLABORATION_CHECKS_PER_REFRESH)
     .map(({ channel }) => channel)
 }
 

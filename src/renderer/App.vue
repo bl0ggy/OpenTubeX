@@ -2800,6 +2800,7 @@ onBeforeUnmount(() => {
   stopRemovedVideoChecks?.()
   stopChannelIndexCrawler?.()
   stopInactiveChannelNotifications?.()
+  stopBackgroundCollaborationChecks?.()
   stopCommentReplyNotifications?.()
   stopAndroidNotificationSuppressions?.()
   clearInterval(historyCleanupTimer)
@@ -2987,6 +2988,7 @@ let stopAndroidNotificationSuppressions = null
 let stopRemovedVideoChecks = null
 let stopChannelIndexCrawler = null
 let stopInactiveChannelNotifications = null
+let stopBackgroundCollaborationChecks = null
 function startBackgroundMonitors() {
   if (appUnmounted) return
   if (rssFeedAutoRefresh === null) {
@@ -3045,6 +3047,15 @@ function startBackgroundMonitors() {
         if (!appUnmounted) stopRemovedVideoChecks = startRemovedVideoChecks()
       })
       .catch(error => console.error('Failed to start removed video checks', error))
+  }
+  if (stopBackgroundCollaborationChecks === null) {
+    // Checks one subscribed channel at a time for collaborations that other channels uploaded
+    stopBackgroundCollaborationChecks = () => {}
+    import('./helpers/subscriptions')
+      .then(({ startBackgroundCollaborationChecks }) => {
+        if (!appUnmounted) stopBackgroundCollaborationChecks = startBackgroundCollaborationChecks()
+      })
+      .catch(error => console.error('Failed to start collaboration checks', error))
   }
   if (stopAndroidNotificationSuppressions === null) {
     stopAndroidNotificationSuppressions = startAndroidNotificationSuppressions()
