@@ -128,3 +128,62 @@ test('the channel list finds channels that stopped publishing, longest first, wi
   await choose('All channels')
   await expect(page.locator('.channel')).toHaveCount(3)
 })
+
+test.describe('a collaboration stored under the subscribed channel', () => {
+  const COLLABORATOR = 'UCdddddddddddddddddddddd'
+  const manyVideos = Array.from({ length: 40 }, (_, index) =>
+    feedVideo(ACTIVE, 'Active Channel', `filler${String(index).padStart(5, '0')}`, `Filler video ${index}`, now - (index + 1) * HOUR, { publishedIsExact: true }))
+
+  test.use({
+    seed: {
+      settings: {
+        fetchSubscriptionsAutomatically: false,
+      },
+      profiles: [{
+        _id: 'allChannels',
+        name: 'All Channels',
+        bgColor: '#000000',
+        textColor: '#FFFFFF',
+        subscriptions: [{ id: ACTIVE, name: 'Active Channel', thumbnail: '' }],
+      }],
+      subscriptionCache: [
+        cache(ACTIVE, [
+          ...manyVideos,
+          feedVideo(COLLABORATOR, 'Collaborator', 'dddddddddd1', 'Collaboration video', now - HOUR / 2),
+        ]),
+      ],
+    },
+  })
+
+  test('waits for its exact date and links to its author', async ({ page }) => {
+    await goTo(page, 'subscriptions')
+    await page.locator('[data-subscription-feed-tab="videos"]').click()
+    const panel = page.locator('#subscriptionsPanel')
+    await panel.locator('.ft-list-video').filter({ hasText: 'Collaboration video' }).scrollIntoViewIfNeeded()
+
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('exactPublicationDateQueue') ?? '[]')))
+      .toEqual([expect.objectContaining({ videoId: 'dddddddddd1', channelId: ACTIVE, authorId: COLLABORATOR })])
+
+    await panel.locator('.exactDatesLink').click()
+    const entry = page.locator('.exactDateQueuePage .queueEntry')
+    await expect(entry).toHaveCount(1)
+    await expect(entry.getByRole('link', { name: 'Collaborator' })).toHaveAttribute('href', new RegExp(`/channel/${COLLABORATOR}$`))
+  })
+
+  test('the Left to watch bar stays at the top, below the header, while the feed scrolls', async ({ page }) => {
+    await goTo(page, 'subscriptions')
+    await page.locator('[data-subscription-feed-tab="videos"]').click()
+    const bar = page.locator('#subscriptionsPanel .watchQueueControls')
+    await expect(bar).toBeVisible()
+    await expect(bar.locator('.hiddenVideosLink')).toBeVisible()
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300)
+    await expect.poll(() => page.evaluate(() => {
+      const header = document.querySelector('.subscriptionsHeader').getBoundingClientRect()
+      const bar = document.querySelector('#subscriptionsPanel .watchQueueControls').getBoundingClientRect()
+      return Math.abs(bar.top - header.bottom)
+    })).toBeLessThan(2)
+    await expect(bar.locator('.hiddenVideosLink')).toBeInViewport()
+  })
+})

@@ -7,7 +7,10 @@
     @pointerup="cancelFeedTabHold"
     @pointercancel="cancelFeedTabHold"
   >
-    <FtCard class="card">
+    <FtCard
+      class="card"
+      :style="{ '--subscriptions-header-block-size': `${headerScrollHidden ? 0 : headerBlockSize}px` }"
+    >
       <div
         ref="headerRef"
         class="subscriptionsHeader"
@@ -613,6 +616,9 @@ const headerRef = useTemplateRef('headerRef')
 /** Whether the header stays at the top of the screen while the feed scrolls */
 const pinHeader = computed(() => store.getters.getPinSubscriptionsHeader)
 const headerScrollHidden = ref(false)
+// The sticky header's height, so the feed's controls can stick right below it
+const headerBlockSize = ref(0)
+let headerBlockSizeObserver = null
 const headerScroll = createMobileNavigationScroll({ revealThreshold: 64 })
 const mobileHeaderLayout = window.matchMedia('(max-width: 680px), (orientation: landscape) and (max-height: 600px)')
 
@@ -904,6 +910,12 @@ onMounted(() => {
   resetHeaderScrollVisibility()
   window.addEventListener('scroll', updateHeaderScrollVisibility, { passive: true })
   window.addEventListener('resize', resetHeaderScrollVisibility)
+  if (headerRef.value instanceof HTMLElement) {
+    headerBlockSizeObserver = new ResizeObserver(([entry]) => {
+      headerBlockSize.value = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight
+    })
+    headerBlockSizeObserver.observe(headerRef.value)
+  }
 
   if (isElectron) {
     removeFeedReloadRequestListener = window.ftElectron.subscriptionFeeds.onRequestReload(handleFeedReloadRequest)
@@ -925,6 +937,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('keydown', handlePanelTabNavigation)
   window.removeEventListener('scroll', updateHeaderScrollVisibility)
   window.removeEventListener('resize', resetHeaderScrollVisibility)
+  headerBlockSizeObserver?.disconnect()
   removeFeedReloadRequestListener?.()
   removeFeedMarkSeenRequestListener?.()
 })

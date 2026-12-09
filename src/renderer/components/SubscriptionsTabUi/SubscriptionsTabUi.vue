@@ -525,6 +525,19 @@ defineExpose({ hasNewContent })
   align-items: center;
   gap: 8px 16px;
   margin-block-end: 12px;
+
+  /* Stays at the top, below the page's sticky header, while the feed scrolls. */
+  position: sticky;
+  inset-block-start: calc(var(--subscriptions-top-bar-block-size, var(--top-nav-sticky-offset, 0px)) + var(--subscriptions-header-block-size, 0px));
+  z-index: 2;
+  margin-inline: -16px;
+  padding-block: 6px;
+  padding-inline: 16px;
+  background-color: var(--card-bg-color);
+  background-image: var(--card-bg-image);
+  background-clip: var(--fixed-background-host-clip, border-box);
+  background-attachment: var(--fixed-background-host-attachment, scroll);
+  backdrop-filter: var(--card-bg-blur, none);
 }
 
 .leftToWatchSince {

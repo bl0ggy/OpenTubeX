@@ -44,9 +44,9 @@
               </RouterLink>
               <span class="entryDetails">
                 <RouterLink
-                  :to="`/channel/${entry.channelId}`"
+                  :to="`/channel/${entry.authorId ?? entry.channelId}`"
                   dir="auto"
-                >{{ entry.author ?? entry.channelId }}</RouterLink>
+                >{{ entry.author ?? entry.authorId ?? entry.channelId }}</RouterLink>
                 <span
                   v-if="Number.isFinite(entry.published)"
                   class="detail"

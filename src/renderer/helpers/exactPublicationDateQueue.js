@@ -10,7 +10,8 @@ export const EXACT_DATE_MAX_ATTEMPTS = 3
 /**
  * @typedef {object} QueuedVideo
  * @property {string} videoId
- * @property {string} channelId
+ * @property {string} channelId the subscribed channel whose feed stores the video
+ * @property {string} [authorId] the video's channel, when it is another one, as for a collaboration
  * @property {string} [title]
  * @property {string} [author]
  * @property {number} [lengthSeconds]
@@ -45,13 +46,15 @@ export function needsExactPublicationDate(video, cachedChannelVideos) {
  * @param {QueuedVideo[]} queue
  * @param {object} video
  * @param {number} now
+ * @param {string} [channelId] the subscribed channel whose feed stores the video, its author's by default
  * @returns {QueuedVideo[]} the same queue when the video is already in it
  */
-export function addToExactDateQueue(queue, video, now) {
+export function addToExactDateQueue(queue, video, now, channelId = video.authorId) {
   if (queue.some(entry => entry.videoId === video.videoId)) return queue
   return [...queue, {
     videoId: video.videoId,
-    channelId: video.authorId,
+    channelId,
+    ...(channelId !== video.authorId ? { authorId: video.authorId } : {}),
     title: video.title,
     author: video.author,
     lengthSeconds: video.lengthSeconds,

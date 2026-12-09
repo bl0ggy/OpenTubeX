@@ -44,12 +44,30 @@ function setQueue(queue) {
 }
 
 /**
+ * The subscribed channels whose stored videos include a video. A collaboration
+ * is stored under the subscribed channel, not under its author, and may be in
+ * several channels' feeds.
+ * @param {string} videoId
+ * @param {string} [preferredChannelId] listed first when it holds the video
+ * @returns {string[]}
+ */
+function channelsHoldingVideo(videoId, preferredChannelId) {
+  const cache = store.getters.getVideoCache
+  const holds = channelId => cache[channelId]?.videos?.some(video => video.videoId === videoId) === true
+  const others = Object.keys(cache).filter(channelId => channelId !== preferredChannelId && holds(channelId))
+  return preferredChannelId !== undefined && holds(preferredChannelId) ? [preferredChannelId, ...others] : others
+}
+
+/**
  * Queues a video shown on screen, when its date is estimated
  * @param {object} video
  */
 export function queueExactPublicationDate(video) {
-  if (!needsExactPublicationDate(video, store.getters.getVideoCache[video?.authorId]?.videos)) return
-  setQueue(addToExactDateQueue(exactDateQueue.value, video, Date.now()))
+  if (typeof video?.videoId !== 'string') return
+  const channelId = channelsHoldingVideo(video.videoId, video.authorId)[0]
+  if (channelId === undefined) return
+  if (!needsExactPublicationDate(video, store.getters.getVideoCache[channelId].videos)) return
+  setQueue(addToExactDateQueue(exactDateQueue.value, video, Date.now(), channelId))
   startTimer()
 }
 
@@ -59,8 +77,11 @@ async function processNext() {
   if (entry === undefined) return
 
   // A refresh may have brought the exact date meanwhile
-  const cached = store.getters.getVideoCache[entry.channelId]?.videos?.find(video => video.videoId === entry.videoId)
-  if (cached === undefined || cached.publishedIsExact === true || cached.isRSS === true) {
+  const channelIds = channelsHoldingVideo(entry.videoId, entry.channelId)
+  const cached = channelIds
+    .map(channelId => store.getters.getVideoCache[channelId].videos.find(video => video.videoId === entry.videoId))
+    .filter(video => video.publishedIsExact !== true && video.isRSS !== true)
+  if (cached.length === 0) {
     setQueue(exactDateQueue.value.filter(other => other.videoId !== entry.videoId))
     return processNext()
   }
@@ -75,11 +96,11 @@ async function processNext() {
     const published = parseWatchPagePublicationDate(await response.text(), entry.videoId)
     if (published === null) throw new Error('No publication date on the watch page')
 
-    await store.dispatch('setExactSubscriptionVideoPublicationDate', {
-      channelId: entry.channelId,
+    await Promise.all(channelIds.map(channelId => store.dispatch('setExactSubscriptionVideoPublicationDate', {
+      channelId,
       videoId: entry.videoId,
       published
-    })
+    })))
     setQueue(exactDateQueue.value.filter(other => other.videoId !== entry.videoId))
   } catch (error) {
     console.warn(`Could not get the exact date of ${entry.videoId}`, error)

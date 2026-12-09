@@ -88,3 +88,11 @@ test('falls back to the upload date, and rejects other or broken pages', () => {
   assert.equal(parseWatchPagePublicationDate(watchPage({ videoDetails: { videoId: 'aaaaaaaaaaa' } }), 'aaaaaaaaaaa'), null)
   assert.equal(parseWatchPagePublicationDate('<html>consent page</html>', 'aaaaaaaaaaa'), null)
 })
+
+test('a collaboration is queued under the subscribed channel that stores it, keeping its author', () => {
+  const video = { videoId: 'v1', authorId: 'author', title: 'T', published: 1 }
+  const queue = addToExactDateQueue([], video, 5, 'subscribed')
+  assert.equal(queue[0].channelId, 'subscribed')
+  assert.equal(queue[0].authorId, 'author')
+  assert.equal(addToExactDateQueue([], video, 5)[0].authorId, undefined)
+})
