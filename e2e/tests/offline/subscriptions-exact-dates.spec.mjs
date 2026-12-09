@@ -152,6 +152,8 @@ test.describe('a collaboration stored under the subscribed channel', () => {
     seed: {
       settings: {
         fetchSubscriptionsAutomatically: false,
+        // Its cards paint their background in a fixed layer, see FtFixedBackground
+        baseTheme: 'openTubeXDark',
       },
       profiles: [{
         _id: 'allChannels',
@@ -199,5 +201,13 @@ test.describe('a collaboration stored under the subscribed channel', () => {
       return Math.abs(bar.top - header.bottom)
     })).toBeLessThan(2)
     await expect(bar.locator('.hiddenVideosLink')).toBeInViewport()
+
+    // The theme paints cards in a fixed layer, which the bar needs too to be opaque
+    const layerDisplay = selector => page.evaluate(selector => {
+      const layer = document.querySelector(`${selector} > .fixedBackgroundLayer`)
+      return layer ? getComputedStyle(layer).display : 'missing'
+    }, selector)
+    await expect.poll(() => layerDisplay('.subscriptionsHeader')).toBe('block')
+    await expect.poll(() => layerDisplay('#subscriptionsPanel .watchQueueControls')).toBe('block')
   })
 })

@@ -74,6 +74,8 @@
         />
         {{ $t('Subscriptions.Exact Dates.Link', { count: exactDateQueue.length }, exactDateQueue.length) }}
       </RouterLink>
+      <!-- Paints the card's background behind the bar while it sticks over the feed -->
+      <FtFixedBackground />
     </div>
     <template v-if="!hideEntries">
       <slot
@@ -140,6 +142,7 @@ import { isHistoryEntryWatched } from '../../helpers/history'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import { exactDateQueue } from '../../helpers/exactPublicationDates'
+import FtFixedBackground from '../FtFixedBackground/FtFixedBackground.vue'
 import {
   applySubscriptionVideoLimit,
   filterMembersOnlySubscriptionVideos,
