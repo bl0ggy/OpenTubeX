@@ -62,6 +62,18 @@
         />
         {{ $t('Subscriptions.Hidden Videos.Hidden Videos') }}
       </RouterLink>
+      <RouterLink
+        v-if="exactDateQueue.length > 0"
+        class="exactDatesLink"
+        to="/subscriptions/exact-dates"
+        :title="$t('Subscriptions.Exact Dates.Title')"
+      >
+        <FtIcon
+          :icon="['fas', 'calendar-days']"
+          aria-hidden="true"
+        />
+        {{ $t('Subscriptions.Exact Dates.Link', { count: exactDateQueue.length }, exactDateQueue.length) }}
+      </RouterLink>
     </div>
     <template v-if="!hideEntries">
       <slot
@@ -127,6 +139,7 @@ import { useSubscriptionEntryVersion } from '../../composables/useSubscriptionEn
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
+import { exactDateQueue } from '../../helpers/exactPublicationDates'
 import {
   applySubscriptionVideoLimit,
   filterMembersOnlySubscriptionVideos,
@@ -520,7 +533,8 @@ defineExpose({ hasNewContent })
   flex: 0 1 220px;
 }
 
-.hiddenVideosLink {
+.hiddenVideosLink,
+.exactDatesLink {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -530,7 +544,9 @@ defineExpose({ hasNewContent })
 }
 
 .hiddenVideosLink:hover,
-.hiddenVideosLink:focus-visible {
+.exactDatesLink:hover,
+.hiddenVideosLink:focus-visible,
+.exactDatesLink:focus-visible {
   color: var(--primary-text-color);
   text-decoration: underline;
 }

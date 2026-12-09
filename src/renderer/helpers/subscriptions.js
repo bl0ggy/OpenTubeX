@@ -51,11 +51,13 @@ import {
 } from './utils'
 import { getSubscriptionsForFeed, listsSubscriptionChannelError } from './subscription-channels'
 import { isAppHidden } from './appVisibility'
+import { getLastUploadByChannel, isInactiveChannelRefreshDue } from './channelActivity.js'
 import { filterSubscriptionsForFeed } from './subscription-groups'
 import {
   applyRssPremiereVerdict,
   collectResolvedNonPremiereVideoIds,
   mergeSubscriptionShortThumbnails,
+  mergeExactPublicationDates,
   mergeUpcomingSubscriptionFeedPublished,
   appendUploadsUntilCached,
   hasSubscriptionUploadsGap,
@@ -907,26 +909,28 @@ function onlyRequestedChannels(channels, channelIds) {
  * @returns {Promise<T[]>}
  */
 async function omitRecentlyFetchedChannels(channels, feed, automatic, t) {
-  if (
-    !automatic ||
-    !store.getters.getFastSubscriptionRefresh ||
-    !process.env.SUPPORTS_LOCAL_API ||
-    usesInvidiousApi(store.getters.getBackendPreference)
-  ) {
+  if (!automatic) {
     return channels
   }
 
+  const fastRefresh = store.getters.getFastSubscriptionRefresh &&
+    process.env.SUPPORTS_LOCAL_API &&
+    !usesInvidiousApi(store.getters.getBackendPreference)
   const cache = {
     videos: store.getters.getVideoCache,
     shorts: store.getters.getShortsCache,
     live: store.getters.getLiveCache,
     posts: store.getters.getPostsCache
   }[feed]
+  // Channels that stopped publishing are checked less often
+  const lastUploads = getLastUploadByChannel([store.getters.getVideoCache, store.getters.getShortsCache, store.getters.getLiveCache])
   const now = Date.now()
   const remaining = []
   for (const channel of channels) {
     const cacheEntry = cache[channel.id]
-    if (!isSubscriptionFeedRecentlyFetched(cacheEntry, now)) {
+    const skip = (fastRefresh && isSubscriptionFeedRecentlyFetched(cacheEntry, now)) ||
+      (cacheEntry != null && !isInactiveChannelRefreshDue(lastUploads.get(channel.id), cacheEntry.timestamp, now))
+    if (!skip) {
       remaining.push(channel)
       continue
     }
@@ -1236,15 +1240,13 @@ function parseYouTubeRSSPublicationDates(rssString) {
 }
 
 /**
- * Only needed when scheduled entries stay at their announcement position.
+ * Scraped channel pages only give relative dates such as "2 months ago", so
+ * the RSS feed supplies the exact publication dates of the newest entries.
  * @param {string} channelId
  * @param {object[]} videos
  */
-async function enrichScrapedUpcomingPublicationDates(channelId, videos) {
-  if (
-    store.getters.getShowScheduledLiveStreamsFirst ||
-    !videos.some(video => video.isUpcoming === true || video.premiere === true)
-  ) {
+async function enrichScrapedPublicationDates(channelId, videos) {
+  if (videos.length === 0) {
     return videos
   }
 
@@ -1263,7 +1265,10 @@ async function enrichScrapedUpcomingPublicationDates(channelId, videos) {
     }
 
     const rssVideos = parseYouTubeRSSPublicationDates(await response.text())
-    return mergeUpcomingSubscriptionFeedPublished(videos, rssVideos)
+    const withAnnouncementDates = store.getters.getShowScheduledLiveStreamsFirst
+      ? videos
+      : mergeUpcomingSubscriptionFeedPublished(videos, rssVideos)
+    return mergeExactPublicationDates(withAnnouncementDates, rssVideos)
   } catch {
     return videos
   }
@@ -1817,7 +1822,7 @@ async function getChannelVideosLocalScraper(channel, t, failedAttempts = 0) {
 
     return {
       ...result,
-      videos: await enrichScrapedUpcomingPublicationDates(channel.id, result.videos)
+      videos: await enrichScrapedPublicationDates(channel.id, result.videos)
     }
   } catch (err) {
     // Other backends can't load a removed channel either
@@ -2203,7 +2208,7 @@ async function getChannelLiveLocal(channel, t, failedAttempts = 0) {
 
     return {
       ...result,
-      videos: await enrichScrapedUpcomingPublicationDates(channel.id, result.videos)
+      videos: await enrichScrapedPublicationDates(channel.id, result.videos)
     }
   } catch (err) {
     // Other backends can't load a removed channel either

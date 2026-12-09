@@ -405,6 +405,23 @@ Subscriptions:
     Video hidden: "Video hidden: {title}"
     Video unhidden: "Video unhidden: {title}"
     Could not save: Could not save your hidden videos
+  Exact Dates:
+    Title: Exact Dates
+    Link: 'Getting the date of 1 video | Getting the dates of {count} videos'
+    Description: >-
+      Channel pages only tell how long ago a video was published, such as "2 months ago". When such a video
+      appears on screen, its page is loaded to get its exact date and time, {perMinute} per minute, so that
+      YouTube receives few requests. This goes on until you close the app or pause it. These videos are waiting
+      for theirs.
+    Remaining: 'One video left, about {minutes} min | {count} videos left, about {minutes} min'
+    Estimated: 'Estimated: {date}'
+    Failed Attempts: '1 failed attempt | {count} failed attempts'
+    Remove: Remove from the list
+    Clear: Clear the list
+    Pause: Pause
+    Resume: Resume
+    Paused: 'Paused, 1 video left | Paused, {count} videos left'
+    Empty: No video is waiting for its exact date
   Left to Watch:
     Left to Watch: Left to watch
     Count: 'Left to watch: {count}'
@@ -516,6 +533,11 @@ Channels:
   Sort By:
     Last Upload Newest: Last Upload (Newest)
     Last Upload Oldest: Last Upload (Oldest)
+  # How often automatic refreshes check a channel that stopped publishing
+  Refresh Rate:
+    Checked Weekly: Checked once a week
+    Checked Every Days: 'Checked once a day | Checked every {count} days'
+    Hint: Automatic refreshes check channels that stopped publishing less often
 Subscription Groups:
   Groups: Groups
   All: All

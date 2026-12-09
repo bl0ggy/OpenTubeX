@@ -22,6 +22,7 @@ import { filterSubscriptionsForFeed } from '../../src/renderer/helpers/subscript
 import { extractAssignedJsonObject } from '../../src/renderer/helpers/assigned-json.js'
 import { getSubscriptionVideoSortTimestamp, updateUpcomingPremiereState, reconcileFetchedSubscriptionEntries, appendUploadsUntilCached, hasSubscriptionUploadsGap } from '../../src/renderer/helpers/subscription-entries.js'
 import { usesInvidiousApi } from '../../src/apiBackends.js'
+import { getLastUploadByChannel, isInactiveChannelRefreshDue } from '../../src/renderer/helpers/channelActivity.js'
 import { canKeepSubscriptionFeedWithoutNewUploads, hasNoNewSubscriptionUploads, isSubscriptionFeedRecentlyFetched } from '../../src/renderer/helpers/subscriptionUploadCheck.js'
 import { selectSubscriptionCollaborationChecks } from '../../src/renderer/helpers/subscriptionCollaborationChecks.js'
 
@@ -148,6 +149,8 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     canKeepSubscriptionFeedWithoutNewUploads,
     hasNoNewSubscriptionUploads,
     isSubscriptionFeedRecentlyFetched,
+    getLastUploadByChannel,
+    isInactiveChannelRefreshDue,
     selectSubscriptionCollaborationChecks,
     extractAssignedJsonObject,
     getSubscriptionVideoSortTimestamp,
@@ -419,6 +422,27 @@ test('with Faster Subscription Refresh, automatic refreshes leave out channels f
   app.requests.length = 0
   await app.refresh({ t: key => key })
   assert.equal(app.requests.includes('UC0'), true)
+})
+
+test('automatic refreshes check channels that stopped publishing less often, manual ones load them', async () => {
+  const day = 86_400_000
+  const app = createRefresh({ feed: 'Posts' })
+  app.getters.getVideoCache = { UC0: { timestamp: new Date(), videos: [{ videoId: 'old', published: Date.now() - 730 * day }] } }
+  app.getters.getPostsCache = { UC0: { timestamp: new Date(Date.now() - 2 * day), posts: [] } }
+  app.reconnect()
+
+  await app.refresh({ t: key => key, automatic: true })
+  assert.equal(app.requests.includes('UC0'), false, 'checked once a week')
+  assert.equal(app.requests.length, 19)
+
+  app.requests.length = 0
+  await app.refresh({ t: key => key })
+  assert.equal(app.requests.includes('UC0'), true)
+
+  app.getters.getPostsCache = { UC0: { timestamp: new Date(Date.now() - 8 * day), posts: [] } }
+  app.requests.length = 0
+  await app.refresh({ t: key => key, automatic: true })
+  assert.equal(app.requests.includes('UC0'), true, 'a week after its last check')
 })
 
 test('mobile Shorts refresh waits offline without requests or error toasts, then resumes', async () => {

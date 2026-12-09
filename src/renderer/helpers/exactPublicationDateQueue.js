@@ -1,0 +1,106 @@
+import { extractAssignedJsonObject } from './assigned-json.js'
+
+/**
+ * The parts of the exact publication date queue that need no store, see
+ * exactPublicationDates.js
+ */
+
+export const EXACT_DATE_MAX_ATTEMPTS = 3
+
+/**
+ * @typedef {object} QueuedVideo
+ * @property {string} videoId
+ * @property {string} channelId
+ * @property {string} [title]
+ * @property {string} [author]
+ * @property {number} [lengthSeconds]
+ * @property {number} [published] the estimated date
+ * @property {number} queuedAt
+ * @property {number} [attempts]
+ */
+
+/**
+ * Whether a video's date is a guess that its watch page can make exact
+ * @param {object} video
+ * @param {object[] | null | undefined} cachedChannelVideos the subscription
+ * feed's stored videos of the video's channel
+ */
+export function needsExactPublicationDate(video, cachedChannelVideos) {
+  return video?.type === 'video' &&
+    typeof video.videoId === 'string' &&
+    typeof video.authorId === 'string' &&
+    Number.isFinite(video.published) &&
+    video.publishedIsExact !== true &&
+    video.isRSS !== true &&
+    video.isUpcoming !== true &&
+    video.premiere !== true &&
+    video.liveNow !== true &&
+    video.isShort !== true &&
+    // Only the subscription feeds' videos, whose dates are stored
+    Array.isArray(cachedChannelVideos) &&
+    cachedChannelVideos.some(entry => entry.videoId === video.videoId)
+}
+
+/**
+ * @param {QueuedVideo[]} queue
+ * @param {object} video
+ * @param {number} now
+ * @returns {QueuedVideo[]} the same queue when the video is already in it
+ */
+export function addToExactDateQueue(queue, video, now) {
+  if (queue.some(entry => entry.videoId === video.videoId)) return queue
+  return [...queue, {
+    videoId: video.videoId,
+    channelId: video.authorId,
+    title: video.title,
+    author: video.author,
+    lengthSeconds: video.lengthSeconds,
+    published: video.published,
+    queuedAt: now
+  }]
+}
+
+/**
+ * Moves a video that failed after the others, or drops it after its last attempt
+ * @param {QueuedVideo[]} queue
+ * @param {string} videoId
+ */
+export function recordExactDateFailure(queue, videoId) {
+  const entry = queue.find(other => other.videoId === videoId)
+  const rest = queue.filter(other => other.videoId !== videoId)
+  if (entry === undefined) return queue
+  const attempts = (entry.attempts ?? 0) + 1
+  return attempts >= EXACT_DATE_MAX_ATTEMPTS ? rest : [...rest, { ...entry, attempts }]
+}
+
+/**
+ * @param {unknown} stored
+ * @returns {QueuedVideo[]}
+ */
+export function parseStoredExactDateQueue(stored) {
+  try {
+    const parsed = typeof stored === 'string' ? JSON.parse(stored) : []
+    return Array.isArray(parsed) ? parsed.filter(entry => typeof entry?.videoId === 'string' && typeof entry.channelId === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Reads the exact publication date from a watch page
+ * @param {string} html
+ * @param {string} videoId
+ * @returns {number | null}
+ */
+export function parseWatchPagePublicationDate(html, videoId) {
+  let player
+  try {
+    player = JSON.parse(extractAssignedJsonObject(html, 'ytInitialPlayerResponse') ?? 'null')
+  } catch {
+    return null
+  }
+  if (player?.videoDetails?.videoId !== videoId) return null
+  const microformat = player.microformat?.playerMicroformatRenderer
+  const published = Date.parse(microformat?.publishDate ?? microformat?.uploadDate)
+  return Number.isFinite(published) ? published : null
+}

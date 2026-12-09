@@ -602,6 +602,7 @@
 
 <script setup>
 import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
+import { queueExactPublicationDate } from '../../helpers/exactPublicationDates'
 import { getSyncServerDeviceIcon } from '../../helpers/sync-server-sessions'
 import FtInlineMetadata from '../FtInlineMetadata/FtInlineMetadata.vue'
 import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
@@ -2757,6 +2758,17 @@ function updateUploadedTime() {
         dateFormat.value,
         { year: 'numeric', month: 'numeric', day: 'numeric' }
       )
+    } else if (props.data.publishedIsExact === true || props.data.isRSS === true) {
+      // Only exact dates are shown as dates: an estimate from "2 months ago"
+      // would show a day the video wasn't published on.
+      uploadedTime.value = formatDateTime(
+        new Date(props.data.published),
+        locale.value,
+        dateFormat.value,
+        { year: 'numeric', month: 'numeric', day: 'numeric' },
+        { hour: 'numeric', minute: '2-digit' },
+        timeFormat.value
+      )
     } else {
       // Use 30 days per month, just like calculatePublishedDate
       uploadedTime.value = getRelativeTimeFromDate(props.data.published, false)
@@ -2766,6 +2778,8 @@ function updateUploadedTime() {
 }
 
 function parseVideoData() {
+  // Mounted once the card is on screen, see FtListVideoLazy
+  queueExactPublicationDate(props.data)
   if (id.value !== props.data.videoId) {
     channelCollaborators.value = []
     showCollaboratorsPrompt.value = false

@@ -228,6 +228,13 @@
                 {{ $t('Channels.Last Upload', { time: getRelativeTimeFromDate(lastUploads.get(entry.key), true) }) }}
               </span>
               <span
+                v-if="entry.platform === 'youtube' && selectedPlatform === 'youtube' && refreshRateText(entry.key) !== ''"
+                class="channelHandle refreshRate"
+                :title="$t('Channels.Refresh Rate.Hint')"
+              >
+                {{ refreshRateText(entry.key) }}
+              </span>
+              <span
                 v-if="selectedPlatform === 'all'"
                 class="channelPlatform"
               >
@@ -320,6 +327,7 @@ import {
 } from '../../helpers/subscription-groups'
 import { moveItemByVisibleOffset } from '../../../orderedItems'
 import { useI18n } from 'vue-i18n'
+import { getChannelRefreshInterval, getLastUploadByChannel } from '../../helpers/channelActivity.js'
 import store from '../../store/index'
 import { useTabContext } from '../../tabs/TabContext'
 
@@ -685,6 +693,26 @@ const showSearchAndSort = computed(() => activeChannelEntries.value.length > 1 |
 const canFollowByAddress = computed(() => selectedPlatform.value !== 'youtube')
 // Channel names never start like this, so the text isn't searched for
 const queryIsAddress = computed(() => /^https?:\/\//i.test(query.value.trim()))
+
+// When each channel last uploaded according to the subscription cache, which
+// sets how often automatic refreshes check it.
+/** @type {import('vue').ComputedRef<Map<string, number>>} */
+const lastUploadByChannel = computed(() => getLastUploadByChannel([
+  store.getters.getVideoCache,
+  store.getters.getShortsCache,
+  store.getters.getLiveCache
+]))
+
+/**
+ * How often automatic refreshes check the channel, when less than every time
+ * @param {string} channelId
+ */
+function refreshRateText(channelId) {
+  const interval = getChannelRefreshInterval(lastUploadByChannel.value.get(channelId), Date.now())
+  if (interval === null) return ''
+  const days = Math.round(interval / 86_400_000)
+  return days === 7 ? t('Channels.Refresh Rate.Checked Weekly') : t('Channels.Refresh Rate.Checked Every Days', { count: days }, days)
+}
 
 /** @type {import('vue').ComputedRef<ChannelEntry[]>} */
 const activityFilteredChannels = computed(() => {

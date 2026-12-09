@@ -104,6 +104,29 @@ export function ensureUpcomingSubscriptionFeedPublished(video, fallbackTimestamp
 }
 
 /**
+ * Replaces the dates estimated from relative text ("2 months ago") with the
+ * exact ones from RSS. Scheduled entries keep their premiere date.
+ * @param {object[]} videos
+ * @param {object[]} rssVideos
+ */
+export function mergeExactPublicationDates(videos, rssVideos) {
+  const publishedByVideoId = new Map(
+    rssVideos
+      .filter(video => video.videoId != null && Number.isFinite(Number(video.published)))
+      .map(video => [video.videoId, Number(video.published)])
+  )
+
+  return videos.map(video => {
+    const published = publishedByVideoId.get(video.videoId)
+    if (published == null || video.isUpcoming === true || video.premiere === true || video.liveNow === true) {
+      return video
+    }
+
+    return { ...video, published, publishedIsExact: true }
+  })
+}
+
+/**
  * Adds exact announcement dates supplied by RSS to scraped upcoming entries.
  * @param {object[]} videos
  * @param {object[]} rssVideos
@@ -183,6 +206,10 @@ function hasVolatilePublicationDate(entry) {
     entry.premiereTimestamp != null
 }
 
+function isExactPublicationDate(entry) {
+  return entry.isRSS === true || entry.publishedIsExact === true
+}
+
 /**
  * @param {object} entry
  * @param {object} previousEntry
@@ -197,7 +224,7 @@ function keepPreviousPublicationDate(entry, previousEntry, key) {
     !(entry.isInvidiousPublicationDateEnriched === true &&
       previousEntry.isInvidiousPublicationDateEnriched !== true) &&
     // RSS feeds report exact dates, so they may replace a scraped estimate
-    !(entry.isRSS === true && previousEntry.isRSS !== true)
+    !(isExactPublicationDate(entry) && !isExactPublicationDate(previousEntry))
 }
 
 /**
@@ -288,6 +315,9 @@ export function reconcileFetchedSubscriptionEntries(
     // A public release replaces the members-only upload date
     if (previousEntry != null && !becamePublic && keepPreviousPublicationDate(entry, previousEntry, publicationDateKey)) {
       reconciledEntry[publicationDateKey] = previousEntry[publicationDateKey]
+      if (previousEntry.publishedIsExact === true) {
+        reconciledEntry.publishedIsExact = true
+      }
     }
 
     if (

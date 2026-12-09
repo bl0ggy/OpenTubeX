@@ -1,0 +1,69 @@
+.exactDateQueuePage {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 92dvi;
+  margin-block: 0 60px;
+  margin-inline: auto;
+}
+
+.pageTitle {
+  padding-block-start: var(--page-title-offset);
+}
+
+.headingIcon {
+  color: var(--primary-color);
+}
+
+.description {
+  margin-block: 0 16px;
+  color: var(--tertiary-text-color);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-block-end: 12px;
+}
+
+.remaining {
+  flex: 1 1 auto;
+}
+
+.queue {
+  margin: 0;
+  padding-inline-start: 24px;
+}
+
+.queueEntry {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 6px;
+  border-block-end: 1px solid var(--scrollbar-color);
+}
+
+.entryText {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.entryTitle {
+  overflow: hidden;
+  color: var(--primary-text-color);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entryDetails,
+.entryDetails a {
+  color: var(--tertiary-text-color);
+  font-size: 0.9em;
+}
+
+.detail::before {
+  content: ' · ';
+}

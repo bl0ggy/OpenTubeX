@@ -87,6 +87,7 @@ const Stats = createAsyncRoute(() => import('../views/Stats/Stats.vue'))
 const RemovedVideos = createAsyncRoute(() => import('../views/RemovedVideos/RemovedVideos.vue'))
 const TimestampNotes = createAsyncRoute(() => import('../views/TimestampNotes/TimestampNotes.vue'))
 const HiddenVideos = createAsyncRoute(() => import('../views/HiddenVideos/HiddenVideos.vue'))
+const ExactDateQueue = createAsyncRoute(() => import('../views/ExactDateQueue/ExactDateQueue.vue'))
 
 // Keep Settings in its own chunk so its styles retain their established load
 // order. The app schedules this utility chunk once the first usable frame has
@@ -140,6 +141,14 @@ export const routes = [
       hasResizableThumbnails: true
     },
     component: HiddenVideos
+  },
+  {
+    path: '/subscriptions/exact-dates',
+    name: 'subscriptionExactDates',
+    meta: {
+      title: getFixedInternalRouteTitle('/subscriptions/exact-dates')
+    },
+    component: ExactDateQueue
   },
   {
     path: '/subscribedchannels',

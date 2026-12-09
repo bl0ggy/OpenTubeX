@@ -511,6 +511,20 @@ const actions = {
     })
   },
 
+  /**
+   * Stores the exact date of a video whose date was estimated from text such
+   * as "2 months ago". The uploads keep their fetch time.
+   */
+  setExactSubscriptionVideoPublicationDate(context, { channelId, videoId, published }) {
+    return queueVideoCacheWrite(channelId, async () => {
+      const cacheEntry = context.state.videoCache[channelId]
+      if (!Array.isArray(cacheEntry?.videos) || !cacheEntry.videos.some(video => video.videoId === videoId)) return
+      const videos = entriesInActiveScope(cacheEntry.videos, context.rootGetters)
+        .map(video => video.videoId === videoId ? { ...video, published, publishedIsExact: true } : video)
+      await writeVideoCache(context, { channelId, videos, timestamp: cacheEntry.timestamp })
+    })
+  },
+
   async updateSubscriptionShortsCacheByChannel({ commit, dispatch, state, rootGetters }, { channelId, videos, timestamp = new Date() }) {
     if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
     videos = toCachedFeedEntries(videos)

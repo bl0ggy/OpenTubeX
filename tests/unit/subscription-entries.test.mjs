@@ -11,6 +11,7 @@ import {
   getSubscriptionVideoSortTimestamp,
   getUpcomingPremiereTimestamp,
   keepCachedSubscriptionCollaborations,
+  mergeExactPublicationDates,
   mergeSubscriptionShortThumbnails,
   mergeUpcomingSubscriptionFeedPublished,
   reconcileFetchedSubscriptionEntries,
@@ -510,4 +511,34 @@ test('a refresh that shares no upload with the cache loads the next pages until 
   const result = await appendUploadsUntilCached(fetched, cached, async () => deleted[loaded++] ?? null, 20)
   assert.deepEqual(result.map(video => video.videoId), ['new-1', 'new-2', 'new-3', 'older'])
   assert.equal(loaded, 2)
+})
+
+test('RSS dates replace dates estimated from relative text', () => {
+  const videos = [
+    { videoId: 'a', published: 1000 },
+    { videoId: 'b', published: 2000 },
+    { videoId: 'c', published: 3000, isUpcoming: true }
+  ]
+  const rss = [
+    { videoId: 'a', published: 5000 },
+    { videoId: 'c', published: 6000 }
+  ]
+
+  assert.deepStrictEqual(mergeExactPublicationDates(videos, rss), [
+    { videoId: 'a', published: 5000, publishedIsExact: true },
+    { videoId: 'b', published: 2000 },
+    { videoId: 'c', published: 3000, isUpcoming: true }
+  ])
+})
+
+test('an exact date replaces a cached estimate and survives later estimates', () => {
+  const estimated = [{ videoId: 'a', published: 1000 }]
+  const exact = reconcileFetchedSubscriptionEntries(
+    [{ videoId: 'a', published: 5000, publishedIsExact: true }], estimated, 'videoId', null)
+  assert.strictEqual(exact[0].published, 5000)
+
+  const later = reconcileFetchedSubscriptionEntries(
+    [{ videoId: 'a', published: 900 }], exact, 'videoId', null)
+  assert.strictEqual(later[0].published, 5000)
+  assert.strictEqual(later[0].publishedIsExact, true)
 })

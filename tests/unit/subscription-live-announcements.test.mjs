@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 
-import { mergeUpcomingSubscriptionFeedPublished } from '../../src/renderer/helpers/subscription-entries.js'
+import { mergeExactPublicationDates, mergeUpcomingSubscriptionFeedPublished } from '../../src/renderer/helpers/subscription-entries.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/subscriptions.js', import.meta.url), 'utf8')
 
@@ -16,13 +16,14 @@ function sliceFunction(signature) {
 
 const harnessSource = [
   sliceFunction('async function fetchYouTubeFeed('),
-  sliceFunction('async function enrichScrapedUpcomingPublicationDates('),
+  sliceFunction('async function enrichScrapedPublicationDates('),
   sliceFunction('async function getChannelLiveLocal(')
 ].join('\n')
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const scheduledTime = Date.parse('2027-01-01T12:00:00Z')
 const announcementTime = Date.parse('2026-10-20T12:00:00Z')
+const exactPastTime = Date.parse('2026-10-21T08:30:00Z')
 
 function fetchLiveTab(showScheduledLiveStreamsFirst, activeRefresh = null) {
   const requests = []
@@ -33,6 +34,7 @@ function fetchLiveTab(showScheduledLiveStreamsFirst, activeRefresh = null) {
     consecutiveYouTubeFeedFailures: 0,
     activeRefresh,
     store: { getters: { getShowScheduledLiveStreamsFirst: showScheduledLiveStreamsFirst } },
+    mergeExactPublicationDates,
     mergeUpcomingSubscriptionFeedPublished,
     getLocalChannelLiveStreams: async () => ({
       videos: [
@@ -45,7 +47,10 @@ function fetchLiveTab(showScheduledLiveStreamsFirst, activeRefresh = null) {
       signal.throwIfAborted()
       return { ok: true, text: async () => '' }
     },
-    parseYouTubeRSSPublicationDates: () => [{ videoId: 'scheduled', published: announcementTime }]
+    parseYouTubeRSSPublicationDates: () => [
+      { videoId: 'scheduled', published: announcementTime },
+      { videoId: 'past', published: exactPastTime }
+    ]
   })
 
   return { requests, result: getChannelLiveLocal({ id: CHANNEL_ID }, key => key, []) }
@@ -68,4 +73,14 @@ test('stops the RSS lookup when the refresh is cancelled', async () => {
 
   assert.equal(videos[0].subscriptionFeedPublished, undefined)
   assert.equal(requests.length, 1)
+})
+
+test('replaces estimated dates with the exact RSS dates, also when scheduled streams come first', async () => {
+  const { result } = fetchLiveTab(true)
+  const { videos } = await result
+
+  assert.equal(videos[0].subscriptionFeedPublished, undefined)
+  assert.equal(videos[0].published, scheduledTime)
+  assert.equal(videos[1].published, exactPastTime)
+  assert.equal(videos[1].publishedIsExact, true)
 })

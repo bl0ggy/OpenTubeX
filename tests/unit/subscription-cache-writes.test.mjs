@@ -793,3 +793,36 @@ test('a refresh keeps the cached videos it no longer returns, updates the return
   mutations.updateShortsCacheByChannel(state, { channelId: 'channel', entries: [{ videoId: 'short-2', published: 2 }], timestamp: new Date(2000) })
   assert.deepEqual(state.shortsCache.channel.videos.map(video => video.videoId), ['short-2', 'short-1'])
 })
+
+test('an exact publication date is stored without changing the feed\'s fetch time, and a later refresh keeps it', async () => {
+  const db = { subscriptionCache: new Datastore({ inMemoryOnly: true }) }
+  const Cache = vm.runInNewContext(`${cacheSource}\nSubscriptionCache`, { db, ...feedState })
+  const estimated = { videoId: 'upload', published: 1000, isNewInSubscriptionFeed: false }
+  const other = { videoId: 'other', published: 500, isNewInSubscriptionFeed: false }
+  await Cache.updateVideosByChannelId('channel', [estimated, other], new Date(3000))
+  const context = vm.createContext({
+    console,
+    toRaw,
+    ...feedState,
+    ensureSubscriptionFeedEntryState,
+    keepCachedSubscriptionCollaborations,
+    DBSubscriptionCacheHandlers: Cache,
+  })
+  vm.runInContext(moduleSource, context)
+  const { actions, mutations, state } = context.cacheModule
+  state.videoCache.channel = { videos: [estimated, other], timestamp: new Date(3000) }
+  const actionContext = { state, rootGetters: { getHistoryCacheById: {} }, commit: (type, payload) => mutations[type](state, payload) }
+
+  await actions.setExactSubscriptionVideoPublicationDate(actionContext, { channelId: 'channel', videoId: 'upload', published: 1234 })
+  // A video that left the feed meanwhile changes nothing
+  await actions.setExactSubscriptionVideoPublicationDate(actionContext, { channelId: 'channel', videoId: 'gone', published: 1 })
+  await actions.setExactSubscriptionVideoPublicationDate(actionContext, { channelId: 'missing', videoId: 'upload', published: 1 })
+
+  const expected = [{ videoId: 'upload', published: 1234, publishedIsExact: true }, { videoId: 'other', published: 500 }]
+  const pick = videos => videos.map(({ videoId, published, publishedIsExact }) => ({ videoId, published, ...(publishedIsExact ? { publishedIsExact } : {}) }))
+  assert.deepEqual(pick(state.videoCache.channel.videos), expected)
+  assert.equal(state.videoCache.channel.timestamp.getTime(), 3000)
+  const [saved] = await Cache.find()
+  assert.deepEqual(pick(saved.videos), expected)
+  assert.equal(state.videoCache.missing, undefined)
+})
