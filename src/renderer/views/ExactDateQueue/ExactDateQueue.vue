@@ -30,10 +30,23 @@
         </div>
         <ol class="queue">
           <li
-            v-for="entry in queue"
+            v-for="(entry, index) in queue"
             :key="entry.videoId"
             class="queueEntry"
           >
+            <RouterLink
+              v-if="thumbnailUrl(entry.videoId)"
+              class="entryThumbnail"
+              :to="`/watch/${entry.videoId}`"
+              tabindex="-1"
+              aria-hidden="true"
+            >
+              <img
+                :src="thumbnailUrl(entry.videoId)"
+                alt=""
+                loading="lazy"
+              >
+            </RouterLink>
             <div class="entryText">
               <RouterLink
                 class="entryTitle"
@@ -43,6 +56,10 @@
                 {{ entry.title ?? entry.videoId }}
               </RouterLink>
               <span class="entryDetails">
+                <span
+                  v-if="index === 0"
+                  class="nextBadge"
+                >{{ t('Subscriptions.Exact Dates.Next') }}</span>
                 <RouterLink
                   :to="`/channel/${entry.authorId ?? entry.channelId}`"
                   dir="auto"
@@ -57,6 +74,18 @@
                 >{{ t('Subscriptions.Exact Dates.Failed Attempts', { count: entry.attempts }, entry.attempts) }}</span>
               </span>
             </div>
+            <FtIconButton
+              :title="t('Subscriptions.Exact Dates.Move Up')"
+              :icon="['fas', 'arrow-up']"
+              :disabled="index === 0"
+              @click="moveExactDateQueueEntry(entry.videoId, -1)"
+            />
+            <FtIconButton
+              :title="t('Subscriptions.Exact Dates.Move Down')"
+              :icon="['fas', 'arrow-down']"
+              :disabled="index === queue.length - 1"
+              @click="moveExactDateQueueEntry(entry.videoId, 1)"
+            />
             <FtIconButton
               :title="t('Subscriptions.Exact Dates.Remove')"
               :icon="['fas', 'xmark']"
@@ -85,11 +114,13 @@ import FtIcon from '../../components/FtIcon/FtIcon.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 
 import { getRelativeTimeFromDate } from '../../helpers/utils'
+import { getNotificationThumbnailUrl as thumbnailUrl } from '../../helpers/notificationHistory'
 import {
   clearExactDateQueue,
   EXACT_DATE_REQUEST_INTERVAL_MS,
   exactDateQueue as queue,
   exactDatesPaused,
+  moveExactDateQueueEntry,
   pauseExactDates,
   removeFromExactDateQueue,
   resumeExactDates

@@ -4,6 +4,7 @@ import store from '../store/index'
 import { localApiFetch } from './api/local'
 import {
   addToExactDateQueue,
+  moveInExactDateQueue,
   needsExactPublicationDate,
   parseStoredExactDateQueue,
   parseWatchPagePublicationDate,
@@ -134,6 +135,14 @@ export function resumeExactDates() {
 /** @param {string} videoId */
 export function removeFromExactDateQueue(videoId) {
   setQueue(exactDateQueue.value.filter(entry => entry.videoId !== videoId))
+}
+
+/**
+ * @param {string} videoId
+ * @param {-1 | 1} offset up (-1) or down (1); the top video is fetched next
+ */
+export function moveExactDateQueueEntry(videoId, offset) {
+  setQueue(moveInExactDateQueue(exactDateQueue.value, videoId, offset))
 }
 
 export function clearExactDateQueue() {

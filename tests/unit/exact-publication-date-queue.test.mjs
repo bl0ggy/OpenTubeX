@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   addToExactDateQueue,
   EXACT_DATE_MAX_ATTEMPTS,
+  moveInExactDateQueue,
   needsExactPublicationDate,
   parseStoredExactDateQueue,
   parseWatchPagePublicationDate,
@@ -95,4 +96,14 @@ test('a collaboration is queued under the subscribed channel that stores it, kee
   assert.equal(queue[0].channelId, 'subscribed')
   assert.equal(queue[0].authorId, 'author')
   assert.equal(addToExactDateQueue([], video, 5)[0].authorId, undefined)
+})
+
+test('a queued video moves one place up or down, and stays put at either end', () => {
+  const queue = [{ videoId: 'a' }, { videoId: 'b' }, { videoId: 'c' }]
+  const ids = q => q.map(entry => entry.videoId)
+  assert.deepEqual(ids(moveInExactDateQueue(queue, 'b', -1)), ['b', 'a', 'c'])
+  assert.deepEqual(ids(moveInExactDateQueue(queue, 'b', 1)), ['a', 'c', 'b'])
+  assert.equal(moveInExactDateQueue(queue, 'a', -1), queue)
+  assert.equal(moveInExactDateQueue(queue, 'c', 1), queue)
+  assert.equal(moveInExactDateQueue(queue, 'missing', 1), queue)
 })

@@ -40,12 +40,34 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  justify-content: space-between;
   padding-block: 6px;
   border-block-end: 1px solid var(--scrollbar-color);
 }
 
+.entryThumbnail {
+  flex: none;
+  line-height: 0;
+}
+
+.entryThumbnail img {
+  inline-size: 96px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--shape-corner-small, 4px);
+  background-color: var(--scrollbar-color);
+}
+
+.nextBadge {
+  margin-inline-end: 6px;
+  padding-inline: 6px;
+  border-radius: 999px;
+  background-color: var(--primary-color);
+  color: var(--text-with-main-color);
+  font-size: 0.85em;
+}
+
 .entryText {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   min-inline-size: 0;

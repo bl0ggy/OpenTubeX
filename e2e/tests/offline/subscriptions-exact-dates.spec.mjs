@@ -93,6 +93,20 @@ test('videos shown with an estimated date wait for their exact date on a page th
   await expect(card).toContainText('3 videos left')
   await page.screenshot({ path: testInfo.outputPath('queue.png') })
 
+  // Each entry shows its thumbnail, and the top one, fetched next, can be reordered
+  const entries = card.locator('.queueEntry')
+  await expect(entries.first().locator('.entryThumbnail img')).toHaveAttribute('src', /aaaaaaaaaa1|bbbbbbbbbb1|cccccccccc1/)
+  await expect(entries.first().locator('.nextBadge')).toHaveText('Next')
+  await expect(entries.nth(1).locator('.nextBadge')).toHaveCount(0)
+  await expect(entries.first().getByRole('button', { name: 'Move up' })).toHaveAttribute('aria-disabled', 'true')
+  await expect(entries.last().getByRole('button', { name: 'Move down' })).toHaveAttribute('aria-disabled', 'true')
+  const order = () => page.evaluate(() => JSON.parse(localStorage.getItem('exactPublicationDateQueue')).map(entry => entry.videoId))
+  const [first, second, third] = await order()
+  await entries.nth(1).getByRole('button', { name: 'Move up' }).click()
+  await expect.poll(order).toEqual([second, first, third])
+  await entries.first().getByRole('button', { name: 'Move down' }).click()
+  await expect.poll(order).toEqual([first, second, third])
+
   await card.getByRole('button', { name: 'Pause' }).click()
   await expect(card).toContainText('Paused, 3 videos left')
   await card.getByRole('button', { name: 'Resume' }).click()

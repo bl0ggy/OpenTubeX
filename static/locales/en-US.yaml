@@ -417,6 +417,9 @@ Subscriptions:
     Estimated: 'Estimated: {date}'
     Failed Attempts: '1 failed attempt | {count} failed attempts'
     Remove: Remove from the list
+    Next: Next
+    Move Up: Move up
+    Move Down: Move down
     Clear: Clear the list
     Pause: Pause
     Resume: Resume

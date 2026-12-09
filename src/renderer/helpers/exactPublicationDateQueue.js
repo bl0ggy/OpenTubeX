@@ -77,6 +77,22 @@ export function recordExactDateFailure(queue, videoId) {
 }
 
 /**
+ * Moves a video one place up (-1) or down (1). The top one is fetched next.
+ * @param {QueuedVideo[]} queue
+ * @param {string} videoId
+ * @param {-1 | 1} offset
+ * @returns {QueuedVideo[]} the same queue when the video cannot move
+ */
+export function moveInExactDateQueue(queue, videoId, offset) {
+  const from = queue.findIndex(entry => entry.videoId === videoId)
+  const to = from + offset
+  if (from === -1 || to < 0 || to >= queue.length) return queue
+  const moved = [...queue]
+  ;[moved[from], moved[to]] = [moved[to], moved[from]]
+  return moved
+}
+
+/**
  * @param {unknown} stored
  * @returns {QueuedVideo[]}
  */
