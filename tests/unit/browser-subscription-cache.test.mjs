@@ -172,6 +172,7 @@ test('startupSnapshot stays valid across incremental writes, deletions, and comp
     assert.deepEqual(overlaid.ch1.videos.map(v => v.videoId), ['v3', 'v1'])
     assert.deepEqual(overlaid.ch2.videos.map(v => v.isNewInSubscriptionFeed), [false])
 
+    // Refreshes keep the cached videos they no longer return, so older ones stay listed.
     // Compaction after an older full read must keep deltas written after that
     // read, even when another full read finished meanwhile.
     const fullBeforeWrite = await cache.find()
@@ -180,7 +181,7 @@ test('startupSnapshot stays valid across incremental writes, deletions, and comp
     await cache.saveStartupSnapshot(fullBeforeWrite, { readFrom: fullBeforeWrite })
 
     const compacted = Object.fromEntries((await cache.findStartupSnapshot()).map(r => [r._id, r]))
-    assert.deepEqual(compacted.ch1.videos.map(v => v.videoId), ['v5', 'v3'])
+    assert.deepEqual(compacted.ch1.videos.map(v => v.videoId), ['v5', 'v3', 'v1'])
 
     // Saving the store's state while a write is still running keeps that write's delta.
     const stateBeforeWrite = await cache.find()
@@ -198,12 +199,12 @@ test('startupSnapshot stays valid across incremental writes, deletions, and comp
     await other.updateVideosByChannelId('ch1', [video('v7', 700, true), video('v5', 500, true)], new Date(700))
     await cache.saveStartupSnapshot(readBeforeOther, { readFrom: readBeforeOther })
     const withOther = Object.fromEntries((await cache.findStartupSnapshot()).map(r => [r._id, r]))
-    assert.deepEqual(withOther.ch1.videos.map(v => v.videoId), ['v7', 'v5'])
+    assert.deepEqual(withOther.ch1.videos.map(v => v.videoId), ['v7', 'v5', 'v3', 'v1'])
     await new Promise(resolve => setTimeout(resolve, 2))
     const readAfterOther = await cache.find()
     await cache.saveStartupSnapshot(readAfterOther, { readFrom: readAfterOther })
     const deltas = (await other.findStartupSnapshot()).find(r => r._id === 'ch1')
-    assert.deepEqual(deltas.videos.map(v => v.videoId), ['v7', 'v5'])
+    assert.deepEqual(deltas.videos.map(v => v.videoId), ['v7', 'v5', 'v3', 'v1'])
 
     // A save of the store's state keeps deltas, as another window's change can
     // be in this window's delta of the same channel but not in its state.
@@ -211,7 +212,7 @@ test('startupSnapshot stays valid across incremental writes, deletions, and comp
     await cache.updateShortsByChannelId('ch2', [video('s1', 800)], new Date(800))
     await cache.saveStartupSnapshot([{ _id: 'ch1', videos: [video('v7', 700, true)] }, { _id: 'ch2', videos: [video('v6', 600, true)] }])
     const keptOverState = Object.fromEntries((await cache.findStartupSnapshot()).map(r => [r._id, r]))
-    assert.deepEqual(keptOverState.ch2.videos.map(v => v.videoId), ['v8', 'v6'])
+    assert.deepEqual(keptOverState.ch2.videos.map(v => v.videoId), ['v8', 'v6', 'v2'])
 
     // deleteAll clears channels and resets the startup snapshot to empty.
     const readBeforeClear = await cache.find()
