@@ -37,7 +37,7 @@
         list: effectiveListTypeIsList,
         grid: !effectiveListTypeIsList,
         [appearance]: true,
-        watched: addWatchedStyle
+        watched: addWatchedStyle || showHiddenMark
       }"
       @contextmenu="openVideoContextMenu"
       @pointerdown="startMenuHold"
@@ -280,8 +280,15 @@
             @click="toggleLiveReminder"
           />
         </span>
+        <!-- Videos hidden from Subscriptions stay on channel pages, marked and faded. -->
         <div
-          v-if="addWatchedStyle"
+          v-if="showHiddenMark"
+          class="videoWatched"
+        >
+          {{ t("Video.Hidden") }}
+        </div>
+        <div
+          v-else-if="addWatchedStyle"
           class="videoWatched"
         >
           {{ t("Video.Watched") }}
@@ -1219,6 +1226,8 @@ const inSubscriptions = computed(() => route.name === 'subscriptions' || route.n
 const canHideFromSubscriptions = computed(() => !!id.value && (inSubscriptions.value || route.name === 'subscriptionHiddenVideos'))
 
 const isHiddenFromSubscriptions = computed(() => !!id.value && store.getters.isSubscriptionVideoHidden(id.value))
+
+const showHiddenMark = computed(() => isHiddenFromSubscriptions.value && route.path.startsWith('/channel/'))
 
 function toggleHiddenFromSubscriptions() {
   const mark = store.getters.getSubscriptionHiddenVideoMarks.get(id.value)

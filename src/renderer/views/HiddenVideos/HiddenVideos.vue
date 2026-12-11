@@ -15,6 +15,15 @@
         {{ t('Subscriptions.Hidden Videos.Description') }}
       </p>
       <template v-if="hiddenVideos.length > 0">
+        <FtSelect
+          class="sortSelect"
+          :value="sortBy"
+          :select-names="sortNames"
+          :select-values="SORT_VALUES"
+          :placeholder="t('Subscriptions.Hidden Videos.Sort By')"
+          :icon="sortIcon"
+          @change="changeSortBy"
+        />
         <FtElementList
           :data="shownVideos"
           :stable-item-keys="true"
@@ -57,10 +66,13 @@ import FtCard from '../../components/ft-card/ft-card.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtIcon from '../../components/FtIcon/FtIcon.vue'
+import FtSelect from '../../components/FtSelect/FtSelect.vue'
 
 import store from '../../store'
 import { useTabContext } from '../../tabs/TabContext'
 import { isHiddenVideoMark } from '../../../subscriptionHiddenVideos'
+import { getKnownExactPublicationDate } from '../../helpers/exactPublicationDates'
+import { getIconForSortPreference } from '../../helpers/utils'
 
 const PAGE_SIZE = 100
 
@@ -71,7 +83,37 @@ const dataLimitStorageKey = tabId ? `HiddenVideos/${tabId}/dataLimit` : 'HiddenV
 const savedDataLimit = sessionStorage.getItem(dataLimitStorageKey)
 const dataLimit = ref(savedDataLimit !== null ? parseInt(savedDataLimit) : PAGE_SIZE)
 
-/** The hidden videos, most recently hidden first */
+const SORT_STORAGE_KEY = 'hiddenVideosSortBy'
+const SORT_VALUES = ['hiddenNewest', 'hiddenOldest', 'publishedNewest', 'publishedOldest']
+const sortNames = computed(() => [
+  t('Subscriptions.Hidden Videos.Sort.Hidden Newest'),
+  t('Subscriptions.Hidden Videos.Sort.Hidden Oldest'),
+  t('Subscriptions.Hidden Videos.Sort.Published Newest'),
+  t('Subscriptions.Hidden Videos.Sort.Published Oldest'),
+])
+const storedSortBy = localStorage.getItem(SORT_STORAGE_KEY)
+const sortBy = ref(SORT_VALUES.includes(storedSortBy) ? storedSortBy : 'hiddenNewest')
+
+const sortIcon = computed(() => getIconForSortPreference(sortBy.value.endsWith('Newest') ? 'newest' : 'oldest'))
+
+/** @param {string} value */
+function changeSortBy(value) {
+  sortBy.value = value
+  localStorage.setItem(SORT_STORAGE_KEY, value)
+}
+
+/**
+ * @param {number | undefined} a
+ * @param {number | undefined} b
+ * @param {boolean} newest
+ */
+function compareDates(a, b, newest) {
+  // Videos without the date go last in both orders
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return Number.isFinite(a) ? -1 : Number.isFinite(b) ? 1 : 0
+  return newest ? b - a : a - b
+}
+
+/** The hidden videos, in the chosen order */
 const hiddenVideos = computed(() => {
   const videos = []
   for (const mark of store.getters.getSubscriptionHiddenVideoMarks.values()) {
@@ -83,12 +125,18 @@ const hiddenVideos = computed(() => {
       author: mark.author,
       authorId: mark.authorId,
       lengthSeconds: mark.lengthSeconds,
-      published: mark.published,
+      // The exact date when known, as the mark may keep an estimate such as "2 months ago"
+      published: getKnownExactPublicationDate(mark.videoId, mark.authorId) ?? mark.published,
       isShort: mark.isShort,
       hiddenAt: mark.hiddenAt,
     })
   }
-  return videos.sort((a, b) => b.hiddenAt - a.hiddenAt || (a.videoId < b.videoId ? -1 : 1))
+  const byPublished = sortBy.value.startsWith('published')
+  const newest = sortBy.value.endsWith('Newest')
+  return videos.sort((a, b) =>
+    (byPublished ? compareDates(a.published, b.published, newest) : 0) ||
+    compareDates(a.hiddenAt, b.hiddenAt, byPublished || newest) ||
+    (a.videoId < b.videoId ? -1 : 1))
 })
 
 const shownVideos = computed(() => hiddenVideos.value.slice(0, dataLimit.value))

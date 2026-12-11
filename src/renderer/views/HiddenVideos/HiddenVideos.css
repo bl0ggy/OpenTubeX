@@ -19,3 +19,7 @@
   margin-block: 0 16px;
   color: var(--tertiary-text-color);
 }
+
+.sortSelect {
+  margin-block-end: 16px;
+}

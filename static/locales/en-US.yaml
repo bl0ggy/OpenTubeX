@@ -399,6 +399,12 @@ Subscriptions:
   Hidden Videos:
     Hidden Videos: Hidden Videos
     Description: Videos you chose not to watch. They stay out of your subscription feeds until you unhide them. This list is included in backups, and syncs with your other devices when history sync is on.
+    Sort By: Sort by
+    Sort:
+      Hidden Newest: Hidden (newest)
+      Hidden Oldest: Hidden (oldest)
+      Published Newest: Published (newest)
+      Published Oldest: Published (oldest)
     Empty: You have not hidden any videos
     Hide: Don't Want to Watch
     Unhide: Unhide
@@ -3282,6 +3288,7 @@ Video:
   Previous: Previous
   Next: Next
   Watched: Watched
+  Hidden: Hidden
   Watched On: Watched on {date}
   Autoplay: Autoplay
   Starting soon, please refresh the page to check again: Starting soon, please refresh
