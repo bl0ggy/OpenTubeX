@@ -132,6 +132,7 @@ import { setupToastIpc } from './toastIpc'
 import { setupWatchQueueIpc } from './watchQueueIpc'
 import { handleDownloadMediaRequest, setupYtDlpIpc } from './ytDlpIpc'
 import { isSyncServerOidcCallbackUrl } from '../renderer/helpers/sync-server-oidc'
+import { setupE2eSilentWindows } from './e2eSilentWindows'
 
 const castSenderPath = path.resolve(__dirname, process.env.NODE_ENV === 'development' ? '../../dist/opentubex-cast' : 'opentubex-cast') + (process.platform === 'win32' ? '.exe' : '')
 const chromecast = new ChromecastManager(castSenderPath.replace(/\.asar([\\/])/, '.asar.unpacked$1'), powerSaveBlocker)
@@ -1371,6 +1372,8 @@ function runApp() {
   }
 
   let proxyUrl
+
+  setupE2eSilentWindows()
 
   app.on('ready', async (_, __) => {
     disableSpellChecker(session.defaultSession)
