@@ -61,19 +61,3 @@ export function isInactiveChannelRefreshDue(lastUpload, fetchedAt, now) {
   // A fetch time in the future is a changed clock, which shouldn't stop checks
   return !Number.isFinite(fetchedTime) || fetchedTime > now || now - fetchedTime >= interval
 }
-
-/**
- * Channels inactive for at least `minimumAge`, longest without upload first.
- * Channels never fetched are left out, as nothing tells when they published.
- * @template {{ key: string }} T
- * @param {T[]} entries
- * @param {Map<string, number>} lastUploads
- * @param {number} minimumAge
- * @param {number} now
- * @returns {T[]}
- */
-export function selectInactiveChannels(entries, lastUploads, minimumAge, now) {
-  return entries
-    .filter(entry => lastUploads.has(entry.key) && now - lastUploads.get(entry.key) >= minimumAge)
-    .sort((a, b) => lastUploads.get(a.key) - lastUploads.get(b.key))
-}

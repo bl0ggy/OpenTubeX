@@ -6,8 +6,7 @@ import {
   getLastUploadByChannel,
   INACTIVE_1_YEAR_MS,
   INACTIVE_6_MONTHS_MS,
-  isInactiveChannelRefreshDue,
-  selectInactiveChannels
+  isInactiveChannelRefreshDue
 } from '../../src/renderer/helpers/channelActivity.js'
 
 const DAY = 86_400_000
@@ -51,23 +50,4 @@ test('an inactive channel is due once its interval has passed', () => {
   // A clock set back, or an unreadable fetch time, doesn't stop the checks
   assert.equal(isInactiveChannelRefreshDue(twoYearsAgo, NOW + DAY, NOW), true)
   assert.equal(isInactiveChannelRefreshDue(twoYearsAgo, 'not a date', NOW), true)
-})
-
-test('lists inactive channels, longest without upload first', () => {
-  const lastUploads = new Map([
-    ['recent', NOW - 10 * DAY],
-    ['sevenMonths', NOW - 210 * DAY],
-    ['twoYears', NOW - 730 * DAY],
-    ['oneYear', NOW - 400 * DAY]
-  ])
-  const entries = ['recent', 'sevenMonths', 'neverFetched', 'twoYears', 'oneYear'].map(key => ({ key }))
-
-  assert.deepEqual(
-    selectInactiveChannels(entries, lastUploads, INACTIVE_6_MONTHS_MS, NOW).map(entry => entry.key),
-    ['twoYears', 'oneYear', 'sevenMonths']
-  )
-  assert.deepEqual(
-    selectInactiveChannels(entries, lastUploads, INACTIVE_1_YEAR_MS, NOW).map(entry => entry.key),
-    ['twoYears', 'oneYear']
-  )
 })
