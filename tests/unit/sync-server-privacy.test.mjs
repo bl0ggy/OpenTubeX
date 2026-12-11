@@ -198,6 +198,7 @@ test('sync adapter edits replace shared collections and record what they touched
     putNotificationDismissals: ['notificationDismissals', { readThrough: 0, clearedThrough: 1, dismissals: [] }],
     putSeenVideos: ['seenVideos', []],
     putSeenPosts: ['seenPosts', []],
+    putHiddenVideos: ['hiddenVideos', []],
     putSeenRssItems: ['seenRssItems', []],
     putSessions: ['sessionsV2', { version: 2 }],
     putWatchHistory: ['history', { ...shared.history[0], metadata: { ...shared.history[0].metadata, added_date: 2 } }],

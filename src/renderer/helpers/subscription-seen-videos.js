@@ -2,7 +2,8 @@ import { computed, isReactive, markRaw, shallowRef, toRaw } from 'vue'
 import { mergeSubscriptionSeenVideos } from '../../subscriptionSeenVideos.js'
 import { isHistoryEntryWatched } from '../../history.js'
 import { mergeSubscriptionSeenPosts } from '../../subscriptionSeenPosts.js'
-import { isSeenMarksState } from '../../seenMarks.js'
+import { HIDDEN_VIDEO_MARKS } from '../../subscriptionHiddenVideos.js'
+import { isSeenMarksState, mergeSeenMarks } from '../../seenMarks.js'
 import { feedEntryInScope } from '../../subscriptionFeedState.js'
 
 const cacheSelectors = new WeakMap()
@@ -214,5 +215,17 @@ export async function syncSubscriptionSeenPosts(client, store, assertActive = ()
   assertActive()
   const merged = mergeSubscriptionSeenPosts(store.state.settings.subscriptionSeenPosts, [])
   await client.putSeenPosts(merged)
+  return merged.length
+}
+
+// Videos hidden with "Don't want to watch", and unhidden ones, whose unhide
+// time keeps an older hide from coming back.
+export async function syncSubscriptionHiddenVideos(client, store, assertActive = () => {}) {
+  const remote = await client.getHiddenVideos()
+  assertActive()
+  await store.dispatch('mergeSubscriptionHiddenVideos', { update: remote ?? [] })
+  assertActive()
+  const merged = mergeSeenMarks(HIDDEN_VIDEO_MARKS, store.state.settings.subscriptionHiddenVideos, [])
+  await client.putHiddenVideos(merged)
   return merged.length
 }

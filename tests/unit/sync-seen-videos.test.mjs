@@ -937,3 +937,43 @@ test('hidden videos: hide, unhide, hide again, and an older copy of the list can
     subscriptionSeenVideos: '[]',
   })), ['subscriptionHiddenVideos', 'subscriptionHiddenVideos.profile-61'])
 })
+
+test('two devices merge hidden videos, and an unhide outlasts an older hide', async () => {
+  const document = createEmptySyncDocument()
+  const client = new EncryptedSyncAdapter(document)
+  const device = async (videoId, hidden = true) => {
+    const { Settings } = await settingsFixture()
+    const shown = seenState.seenMarksState(hiddenData.HIDDEN_VIDEO_MARKS, '[]')
+    return {
+      Settings,
+      state: {
+        settings: {
+          subscriptionHiddenVideos: seenState.withSeenMarkChanges(hiddenData.HIDDEN_VIDEO_MARKS, shown,
+            await Settings.mergeHiddenVideos({ videos: [{ videoId, title: videoId }], hidden }))
+        }
+      },
+      async dispatch(action, { update }) {
+        assert.equal(action, 'mergeSubscriptionHiddenVideos')
+        this.state.settings.subscriptionHiddenVideos = seenState.withSeenMarkChanges(hiddenData.HIDDEN_VIDEO_MARKS,
+          this.state.settings.subscriptionHiddenVideos, await this.Settings.mergeHiddenVideos(update))
+      },
+    }
+  }
+  const first = await device('first')
+  const second = await device('second')
+  await seenSync.syncSubscriptionHiddenVideos(client, first)
+  await seenSync.syncSubscriptionHiddenVideos(client, second)
+  await seenSync.syncSubscriptionHiddenVideos(client, first)
+  const hiddenIds = store => [...store.state.settings.subscriptionHiddenVideos.byId.values()]
+    .filter(hiddenData.isHiddenVideoMark).map(mark => mark.videoId).sort()
+  assert.deepEqual(hiddenIds(first), ['first', 'second'])
+  assert.deepEqual(hiddenIds(second), ['first', 'second'])
+
+  // The second device unhides a video, which the first then learns.
+  second.state.settings.subscriptionHiddenVideos = seenState.withSeenMarkChanges(hiddenData.HIDDEN_VIDEO_MARKS,
+    second.state.settings.subscriptionHiddenVideos,
+    await second.Settings.mergeHiddenVideos({ videos: [{ videoId: 'first' }], hidden: false }))
+  await seenSync.syncSubscriptionHiddenVideos(client, second)
+  await seenSync.syncSubscriptionHiddenVideos(client, first)
+  assert.deepEqual(hiddenIds(first), ['second'])
+})

@@ -2,8 +2,9 @@
 /**
  * Subscription videos hidden with "Don't want to watch". Each data scope (the
  * shared data, or a separate profile) keeps its own list as one setting, see
- * `seenMarksSettingId`. The list stays on this device and in backups;
- * it does not sync.
+ * `seenMarksSettingId`. The list is kept in backups, and syncs with the
+ * history as the encrypted hiddenVideos collection on servers that announce
+ * hidden_videos.
  */
 export const HIDDEN_VIDEOS_SETTING = 'subscriptionHiddenVideos'
 

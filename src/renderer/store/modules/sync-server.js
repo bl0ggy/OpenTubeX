@@ -68,7 +68,7 @@ import {
 } from '../../helpers/sync-server-scheduling'
 import { createSyncScheduler } from '../../helpers/sync-server-scheduler'
 import { isSettingSyncEnabled, readSavedSettingEditTimes, whenSyncServerSnapshotLoaded } from './settings'
-import { syncSubscriptionSeenVideos, syncSubscriptionSeenPosts } from '../../helpers/subscription-seen-videos'
+import { syncSubscriptionHiddenVideos, syncSubscriptionSeenVideos, syncSubscriptionSeenPosts } from '../../helpers/subscription-seen-videos'
 import { syncRssFeedSeenItems } from '../../helpers/rssFeedSeenItems'
 import { containsWatchStatsDevice, mergeWatchStats, replaceWatchStatsDevice, persistUploadedWatchStatsReset, savedWatchStatsReset, syncWatchStats, watchStatsDeviceDays } from '../../helpers/sync-watch-stats'
 import { areJsonValuesEqual } from '../../helpers/jsonValues'
@@ -717,7 +717,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
 
   async function runStage(stage, callback) {
     assertSyncStillActive()
-    const progressStage = ['seenVideos', 'seenPosts', 'seenRssItems'].includes(stage)
+    const progressStage = ['seenVideos', 'seenPosts', 'hiddenVideos', 'seenRssItems'].includes(stage)
       ? 'history'
       : stage === 'separateProfiles' ? 'profiles' : stage
     if (progressStarted) {
@@ -866,6 +866,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
 
   // Whether the server keeps the data of separate profiles, see the capability check
   let separateProfilesSupported = false
+  // Servers without it refuse the hiddenVideos collections, even to delete them.
+  let hiddenVideosSupported = false
   // The channel settings of the separate profile this sync merges sync in
   // their own entry, which goes once the profile is deleted. Without server
   // support, they stay on this device like the profile's other data.
@@ -882,6 +884,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   async function deleteRemovedProfileData() {
     for (const id of removedProfileIds()) {
       for (const collection of SCOPED_SYNC_COLLECTIONS) {
+        if (collection === 'hiddenVideos' && !hiddenVideosSupported) continue
         assertSyncStillActive()
         await networkClient.deleteEncryptedSyncCollection(scopedSyncCollection(collection, syncScopeKey(id)))
       }
@@ -897,6 +900,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
         break
       case 'seenPosts':
         result.seenPosts = await syncSubscriptionSeenPosts(targetClient, store, assertSyncStillActive)
+        break
+      case 'hiddenVideos':
+        result.hiddenVideos = await syncSubscriptionHiddenVideos(targetClient, store, assertSyncStillActive)
         break
       case 'seenRssItems':
         result.seenRssItems = await syncRssFeedSeenItems(targetClient, store)
@@ -1053,7 +1059,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
         ...(stages.includes('watchStats') ? ['watch_stats'] : []),
         ...(stages.includes('liveReminders') ? ['live_reminders'] : []),
         ...(stages.includes('notificationDismissals') ? ['notification_dismissals'] : []),
-        ...(encrypted && settings.syncServerSyncHistory ? ['seen_videos', 'seen_posts', 'seen_rss_items'] : []),
+        ...(encrypted && settings.syncServerSyncHistory ? ['seen_videos', 'seen_posts', 'hidden_videos', 'seen_rss_items'] : []),
         ...(stages.includes('separateProfiles') ||
           (dataScope !== null && stages.some(stage => SCOPED_SYNC_COLLECTIONS.has(stage)))
           ? ['separate_profiles']
@@ -1105,6 +1111,11 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       }
       if (syncsHistory && capabilities.seen_posts === 1) {
         stages.splice(stages.indexOf('history') + 1, 0, 'seenPosts')
+      }
+      // Servers announce the hidden videos collection with hidden_videos.
+      hiddenVideosSupported = capabilities.hidden_videos === 1
+      if (syncsHistory && hiddenVideosSupported) {
+        stages.splice(stages.indexOf('history') + 1, 0, 'hiddenVideos')
       }
       // RSS feeds are the same in every profile, and so are their seen marks.
       if (settings.syncServerSyncHistory && capabilities.seen_rss_items === 1) {

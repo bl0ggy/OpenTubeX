@@ -32,6 +32,7 @@ export const SYNC_ACTION_REASONS = new Map([
   ['markAllHistoryAsWatched', 'history'],
   ['mergeSubscriptionSeenVideos', 'history'],
   ['mergeSubscriptionSeenPosts', 'history'],
+  ['mergeSubscriptionHiddenVideos', 'history'],
   ['mergeRssFeedSeenItems', 'history'],
   ['overwriteHistory', 'history'],
   ['importHistory', 'history'],

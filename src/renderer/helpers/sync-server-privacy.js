@@ -92,6 +92,7 @@ const SYNC_COLLECTION_SHAPES = {
   notificationDismissals: isRecord,
   seenVideos: Array.isArray,
   seenPosts: Array.isArray,
+  hiddenVideos: Array.isArray,
   seenRssItems: Array.isArray,
   playbackSpeeds: Array.isArray,
   profiles: Array.isArray,
@@ -169,6 +170,7 @@ export function createEmptySyncDocument() {
     notificationDismissals: { readThrough: 0, clearedThrough: 0, dismissals: [] },
     seenVideos: [],
     seenPosts: [],
+    hiddenVideos: [],
     seenRssItems: [],
     playbackSpeeds: [],
     subscriptionGroups: [],
@@ -253,6 +255,7 @@ export class EncryptedSyncAdapter {
     this.document.notificationDismissals ??= { readThrough: 0, clearedThrough: 0, dismissals: [] }
     this.document.seenVideos ??= []
     this.document.seenPosts ??= []
+    this.document.hiddenVideos ??= []
     this.document.seenRssItems ??= []
     this.document.playbackSpeeds ??= []
     this.document.profiles ??= []
@@ -381,6 +384,10 @@ export class EncryptedSyncAdapter {
   async getSeenPosts() { return structuredClone(this.document.seenPosts) }
 
   async putSeenPosts(entries) { this.#set('seenPosts', structuredClone(entries)) }
+
+  async getHiddenVideos() { return structuredClone(this.document.hiddenVideos) }
+
+  async putHiddenVideos(entries) { this.#set('hiddenVideos', structuredClone(entries)) }
 
   async getSeenRssItems() { return structuredClone(this.document.seenRssItems) }
 

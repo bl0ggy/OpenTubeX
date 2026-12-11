@@ -8,6 +8,7 @@ import { parseSyncDeletionListKey, syncDeletionListKey } from './sync-deletions.
  */
 export const SCOPED_SYNC_COLLECTIONS = new Set([
   'history', 'playlists', 'subscriptions', 'watchStats', 'playlistBookmarks', 'seenVideos', 'seenPosts',
+  'hiddenVideos',
 ])
 
 // The deletion lists of those collections, by the collection part of their key.

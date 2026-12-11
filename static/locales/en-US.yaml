@@ -398,7 +398,7 @@ Subscriptions:
   Mark All as Seen: Mark all as seen
   Hidden Videos:
     Hidden Videos: Hidden Videos
-    Description: Videos you chose not to watch. They stay out of your subscription feeds until you unhide them. This list stays on this device and is included in its backups.
+    Description: Videos you chose not to watch. They stay out of your subscription feeds until you unhide them. This list is included in backups, and syncs with your other devices when history sync is on.
     Empty: You have not hidden any videos
     Hide: Don't Want to Watch
     Unhide: Unhide

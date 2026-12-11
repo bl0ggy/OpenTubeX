@@ -45,7 +45,7 @@ import { dispatchRemoteSyncAction, isRecentSync, isSyncReasonEnabled } from '../
 import { createSyncServerRequestHeaders } from '../../src/renderer/helpers/sync-server-request.js'
 import { mergeSubscriptionSeenPosts } from '../../src/subscriptionSeenPosts.js'
 import { mergeSubscriptionSeenVideos } from '../../src/subscriptionSeenVideos.js'
-import { syncSubscriptionSeenVideos, syncSubscriptionSeenPosts } from '../../src/renderer/helpers/subscription-seen-videos.js'
+import { syncSubscriptionHiddenVideos, syncSubscriptionSeenVideos, syncSubscriptionSeenPosts } from '../../src/renderer/helpers/subscription-seen-videos.js'
 import { mergeRssFeedSeenItems, syncRssFeedSeenItems } from '../../src/renderer/helpers/rssFeedSeenItems.js'
 import * as profileSettings from '../../src/profileSettings.js'
 import { settleRunningTimers } from '../helpers/fake-timers.mjs'
@@ -141,6 +141,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     ...recoveryPhrase,
     syncSubscriptionSeenVideos,
     syncSubscriptionSeenPosts,
+    syncSubscriptionHiddenVideos,
     syncRssFeedSeenItems,
     syncNotificationDismissals,
     notificationHistory: {
@@ -624,6 +625,7 @@ for (const [collection, idKey, setting, capability] of [
               live_sync: 1,
               seen_videos: 1,
               seen_posts: 1,
+              hidden_videos: 1,
               seen_rss_items: 1,
               [capability]: supported ? 1 : 0,
             }

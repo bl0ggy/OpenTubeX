@@ -481,7 +481,7 @@ export const NON_SYNCABLE_SETTINGS = new Set([
   'pinnedChannelMetadata',
   // Updating is tied to the installed application and operating system.
   'checkForUpdates',
-  // Hidden subscription videos stay on this device and in its backups.
+  // Hidden subscription videos sync as their own collection, like seen marks.
   'subscriptionHiddenVideos',
   // Window coordinates are only valid for the display they were saved on.
   'scrollMiniPlayerSavedRect',
