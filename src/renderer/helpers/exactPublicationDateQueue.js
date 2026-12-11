@@ -23,10 +23,8 @@ export const EXACT_DATE_MAX_ATTEMPTS = 3
 /**
  * Whether a video's date is a guess that its watch page can make exact
  * @param {object} video
- * @param {object[] | null | undefined} cachedChannelVideos the subscription
- * feed's stored videos of the video's channel
  */
-export function needsExactPublicationDate(video, cachedChannelVideos) {
+export function hasEstimatedPublicationDate(video) {
   return video?.type === 'video' &&
     typeof video.videoId === 'string' &&
     typeof video.authorId === 'string' &&
@@ -36,7 +34,17 @@ export function needsExactPublicationDate(video, cachedChannelVideos) {
     video.isUpcoming !== true &&
     video.premiere !== true &&
     video.liveNow !== true &&
-    video.isShort !== true &&
+    video.isShort !== true
+}
+
+/**
+ * Whether a subscription feed video's date is a guess that its watch page can make exact
+ * @param {object} video
+ * @param {object[] | null | undefined} cachedChannelVideos the subscription
+ * feed's stored videos of the video's channel
+ */
+export function needsExactPublicationDate(video, cachedChannelVideos) {
+  return hasEstimatedPublicationDate(video) &&
     // Only the subscription feeds' videos, whose dates are stored
     Array.isArray(cachedChannelVideos) &&
     cachedChannelVideos.some(entry => entry.videoId === video.videoId)
@@ -122,4 +130,29 @@ export function parseWatchPagePublicationDate(html, videoId) {
   const microformat = player.microformat?.playerMicroformatRenderer
   const published = Date.parse(microformat?.publishDate ?? microformat?.uploadDate)
   return Number.isFinite(published) ? published : null
+}
+
+/**
+ * @param {unknown} stored
+ * @returns {Record<string, number>}
+ */
+export function parseStoredStandaloneExactDates(stored) {
+  try {
+    const parsed = typeof stored === 'string' ? JSON.parse(stored) : null
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
+    return Object.fromEntries(Object.entries(parsed).filter(([, published]) => Number.isFinite(published)))
+  } catch {
+    return {}
+  }
+}
+
+/**
+ * Adds a date
+ * @param {Record<string, number>} dates
+ * @param {string} videoId
+ * @param {number} published
+ * @returns {Record<string, number>}
+ */
+export function addStandaloneExactDate(dates, videoId, published) {
+  return { ...dates, [videoId]: published }
 }

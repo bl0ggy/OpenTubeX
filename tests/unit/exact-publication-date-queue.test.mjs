@@ -2,11 +2,14 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
+  addStandaloneExactDate,
   addToExactDateQueue,
   EXACT_DATE_MAX_ATTEMPTS,
+  hasEstimatedPublicationDate,
   moveInExactDateQueue,
   needsExactPublicationDate,
   parseStoredExactDateQueue,
+  parseStoredStandaloneExactDates,
   parseWatchPagePublicationDate,
   recordExactDateFailure
 } from '../../src/renderer/helpers/exactPublicationDateQueue.js'
@@ -106,4 +109,26 @@ test('a queued video moves one place up or down, and stays put at either end', (
   assert.equal(moveInExactDateQueue(queue, 'a', -1), queue)
   assert.equal(moveInExactDateQueue(queue, 'c', 1), queue)
   assert.equal(moveInExactDateQueue(queue, 'missing', 1), queue)
+})
+
+test('a channel page video with an estimated date can be queued without a subscription feed', () => {
+  const channelVideo = { type: 'video', videoId: 'abc', authorId: 'UC1', published: 1000 }
+  assert.equal(hasEstimatedPublicationDate(channelVideo), true)
+  assert.equal(needsExactPublicationDate(channelVideo, undefined), false)
+  assert.equal(hasEstimatedPublicationDate({ ...channelVideo, publishedIsExact: true }), false)
+  assert.equal(hasEstimatedPublicationDate({ ...channelVideo, isShort: true }), false)
+})
+
+test('standalone exact dates are added and updated', () => {
+  let dates = addStandaloneExactDate({}, 'a', 1)
+  dates = addStandaloneExactDate(dates, 'b', 2)
+  dates = addStandaloneExactDate(dates, 'a', 3)
+  assert.deepEqual(dates, { a: 3, b: 2 })
+})
+
+test('stored standalone exact dates ignore invalid values', () => {
+  assert.deepEqual(parseStoredStandaloneExactDates('{"a":1,"b":"x"}'), { a: 1 })
+  assert.deepEqual(parseStoredStandaloneExactDates('[1]'), {})
+  assert.deepEqual(parseStoredStandaloneExactDates('{'), {})
+  assert.deepEqual(parseStoredStandaloneExactDates(null), {})
 })

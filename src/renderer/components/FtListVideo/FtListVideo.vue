@@ -600,7 +600,7 @@
 
 <script setup>
 import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
-import { queueExactPublicationDate } from '../../helpers/exactPublicationDates'
+import { getKnownExactPublicationDate, queueExactPublicationDate } from '../../helpers/exactPublicationDates'
 import { getSyncServerDeviceIcon } from '../../helpers/sync-server-sessions'
 import FtInlineMetadata from '../FtInlineMetadata/FtInlineMetadata.vue'
 import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
@@ -2714,6 +2714,13 @@ function handleExtraThumbnailAction() {
   }
 }
 
+// Channel pages only give relative dates, but the subscription feed may
+// already know the exact one.
+const knownExactPublished = computed(() => {
+  if (props.data.publishedIsExact === true || props.data.isRSS === true) return null
+  return getKnownExactPublicationDate(props.data.videoId, props.data.authorId)
+})
+
 function updateUploadedTime() {
   uploadedTime.value = ''
   uploadedTimeIsRelative.value = false
@@ -2746,6 +2753,16 @@ function updateUploadedTime() {
       timeFormat.value
     )
     published.value = props.data.premiereTimestamp * 1000
+  } else if (knownExactPublished.value !== null && !inHistory.value && !isLive.value && !isStation.value) {
+    published.value = knownExactPublished.value
+    uploadedTime.value = formatDateTime(
+      new Date(knownExactPublished.value),
+      locale.value,
+      dateFormat.value,
+      { year: 'numeric', month: 'numeric', day: 'numeric' },
+      { hour: 'numeric', minute: '2-digit' },
+      timeFormat.value
+    )
   } else if (typeof props.data.published === 'number' && props.data.published > 0 && !isLive.value && !isStation.value) {
     published.value = props.data.published
 
@@ -2777,7 +2794,7 @@ function updateUploadedTime() {
 
 function parseVideoData() {
   // Mounted once the card is on screen, see FtListVideoLazy
-  queueExactPublicationDate(props.data)
+  queueExactPublicationDate(props.data, { outsideSubscriptions: route.path.startsWith('/channel/') })
   if (id.value !== props.data.videoId) {
     channelCollaborators.value = []
     showCollaboratorsPrompt.value = false
@@ -3133,7 +3150,7 @@ function onDragStart(event) {
 
 watch(() => props.data, parseVideoData, { immediate: true })
 watch(displayTitle, title => emit('display-title-change', title), { immediate: true })
-watch([locale, dateFormat, timeFormat], updateUploadedTime)
+watch([locale, dateFormat, timeFormat, knownExactPublished], updateUploadedTime)
 
 watch([useDeArrowTitles, useDeArrowThumbnails], ([titles, thumbnails]) => {
   if (!titles && !thumbnails) deArrowTogglePinned.value = false
