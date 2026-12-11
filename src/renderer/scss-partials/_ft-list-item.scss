@@ -132,9 +132,11 @@ $grid-mode-grab-bar-padding: 1em;
   padding: calc(6px * var(--ui-density));
   border-radius: var(--shape-corner-large);
 
-  // Keyboard focus on the title, where the arrow keys move between items,
-  // outlines the whole item. A post outlines its attached video instead.
-  :root:not(.hideOutlines) &:has(.title:focus-visible):not(:has(.ft-list-item .title:focus-visible)) {
+  // Focus on the title, where the arrow keys move between items, outlines the
+  // whole item. A post outlines its attached video instead. This shows after
+  // mouse use too, since moving the mouse over an item focuses it, and the
+  // focused item is the one the mark and hide shortcuts act on.
+  &:has(.title:focus):not(:has(.ft-list-item .title:focus)) {
     // Outside the item, so the ring does not touch the thumbnail.
     outline: 2px solid var(--primary-color);
     outline-offset: 1px;
@@ -142,7 +144,7 @@ $grid-mode-grab-bar-padding: 1em;
 
     // The item's outline replaces the title's.
     // stylelint-disable-next-line a11y/no-outline-none
-    .title:focus-visible {
+    .title:focus {
       outline: none;
       box-shadow: none;
     }
