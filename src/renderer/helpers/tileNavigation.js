@@ -1,6 +1,5 @@
 // @ts-check
 import { KeyboardShortcuts } from '../../constants.js'
-import { onBeforeUnmount } from 'vue'
 import { matchesKeyboardShortcut } from './keyboardShortcuts.js'
 
 /**
@@ -38,7 +37,6 @@ function isTileKeyboardEvent(event) {
 export function isTileMarkShortcut(event) {
   return !event.repeat &&
     isTileKeyboardEvent(event) &&
-    !isAnotherTileHovered(event) &&
     matchesKeyboardShortcut(event, KeyboardShortcuts.APP.SITUATIONAL.MARK_SEEN_OR_WATCHED)
 }
 
@@ -51,65 +49,40 @@ export function isTileMarkShortcut(event) {
 export function isTileHideShortcut(event) {
   return !event.repeat &&
     isTileKeyboardEvent(event) &&
-    !isAnotherTileHovered(event) &&
     matchesKeyboardShortcut(event, KeyboardShortcuts.APP.SITUATIONAL.HIDE_OR_UNHIDE_VIDEO)
 }
 
-/**
- * The tile under the mouse. Its shortcuts (mark, hide) win over the tile that
- * has focus, so pressing a key acts on the video being pointed at.
- * @type {{ element: Element, handler: (event: KeyboardEvent) => void } | null}
- */
-let hoveredTile = null
-let windowListenerAdded = false
+// Pointer events of a nested tile, such as a post's attached video, which
+// takes the focus itself instead of the tile around it.
+const handledPointerEvents = new WeakSet()
 
 /**
- * @param {KeyboardEvent} event
- * @returns {boolean}
- */
-function isAnotherTileHovered(event) {
-  return hoveredTile !== null &&
-    event.currentTarget instanceof Element &&
-    event.currentTarget !== hoveredTile.element
-}
-
-/**
- * Keys pressed outside the hovered tile, such as with nothing focused or with
- * another tile focused, go to the hovered tile's shortcuts.
- * @param {KeyboardEvent} event
- */
-function handleWindowKeydown(event) {
-  if (hoveredTile === null || !hoveredTile.element.isConnected) return
-  if (event.target instanceof Node && hoveredTile.element.contains(event.target)) return
-  hoveredTile.handler(event)
-}
-
-/**
- * Lets a tile take its keyboard shortcuts while the mouse is over it. Bind the
- * returned handlers on the element that handles the tile's keydown.
+ * Moves the focus to a tile when the mouse moves over it, so its keyboard
+ * shortcuts (mark, hide) act on the video being pointed at. Scrolling the
+ * page under a resting mouse sends events with no movement, which don't count.
+ * Bind the returned handler on the tile's element.
  * @param {() => boolean} enabled
- * @param {(event: KeyboardEvent) => void} handler
  */
-export function useHoveredTileShortcuts(enabled, handler) {
-  /** @type {Element | null} */
-  let element = null
-  const clear = () => {
-    if (hoveredTile !== null && hoveredTile.element === element) hoveredTile = null
-    element = null
-  }
-  onBeforeUnmount(clear)
+export function useHoverFocusTile(enabled) {
   return {
     /** @param {PointerEvent} event */
-    onPointerenter(event) {
-      if (event.pointerType !== 'mouse' || !enabled() || !(event.currentTarget instanceof Element)) return
-      if (!windowListenerAdded) {
-        window.addEventListener('keydown', handleWindowKeydown)
-        windowListenerAdded = true
+    onPointermove(event) {
+      if (handledPointerEvents.has(event)) return
+      handledPointerEvents.add(event)
+      if (event.pointerType !== 'mouse' || (event.movementX === 0 && event.movementY === 0)) return
+      const tile = event.currentTarget
+      if (!enabled() || !(tile instanceof Element) || isTileLeaving(tile)) return
+      const active = document.activeElement
+      if (active instanceof Element && (
+        tile.contains(active) ||
+        // Typing, or a menu or dialog the user is in, keeps the focus.
+        (active instanceof HTMLElement && active.isContentEditable) ||
+        active.closest(NESTED_CONTROL_SELECTOR) !== null
+      )) {
+        return
       }
-      element = event.currentTarget
-      hoveredTile = { element, handler }
+      getTileFocusTarget(tile)?.focus({ preventScroll: true })
     },
-    onPointerleave: clear,
   }
 }
 

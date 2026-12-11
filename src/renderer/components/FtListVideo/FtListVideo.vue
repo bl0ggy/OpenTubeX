@@ -41,13 +41,11 @@
       }"
       @contextmenu="openVideoContextMenu"
       @pointerdown="startMenuHold"
-      @pointermove="moveMenuHold"
+      @pointermove="moveMenuHold($event); hoverFocusTile.onPointermove($event)"
       @pointerup="cancelMenuHold"
       @pointercancel="cancelMenuHold"
       @dragstart="handleMenuHoldDragStart"
       @keydown="handleTileKeydown"
-      @pointerenter="hoveredTileShortcuts.onPointerenter"
-      @pointerleave="hoveredTileShortcuts.onPointerleave"
     >
       <div
         v-if="showGrabBar"
@@ -677,7 +675,7 @@ import { useHideSubscriptionFeedType } from '../../composables/useHideSubscripti
 import { getKnownResultChannelThumbnail, useResultChannelAvatar } from '../../composables/useResultChannelAvatar.js'
 import { formatDate, formatDateTime } from '../../helpers/dateFormat.js'
 import { getYoutubeVideoShareUrl } from '../../helpers/share'
-import { isTileHideShortcut, isTileMarkShortcut, tileKeyboardShortcutsKey, useHoveredTileShortcuts } from '../../helpers/tileNavigation'
+import { isTileHideShortcut, isTileMarkShortcut, tileKeyboardShortcutsKey, useHoverFocusTile } from '../../helpers/tileNavigation'
 import { setSubscriptionVideosHidden } from '../../helpers/subscription-hidden-videos'
 import { playInBackgroundKey, useIncognitoTab, watchNavigationKey } from '../../tabs/TabContext'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
@@ -1960,7 +1958,7 @@ function handleTileKeydown(event) {
   }
 }
 
-const hoveredTileShortcuts = useHoveredTileShortcuts(() => tileKeyboardShortcuts, handleTileShortcut)
+const hoverFocusTile = useHoverFocusTile(() => tileKeyboardShortcuts)
 
 function handleTileShortcut(event) {
   if (tileKeyboardShortcuts && canHideFromSubscriptions.value && isTileHideShortcut(event)) {

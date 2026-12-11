@@ -36,10 +36,8 @@
       :class="{ grid: layout === 'grid', list: layout === 'list', watched: showWatchedStyle && watchProgress?.watched }"
       @contextmenu="openContextMenu"
       @keydown="handleTileKeydown"
-      @pointerenter="hoveredTileShortcuts.onPointerenter"
-      @pointerleave="hoveredTileShortcuts.onPointerleave"
       @pointerdown="startMenuHold"
-      @pointermove="moveMenuHold"
+      @pointermove="moveMenuHold($event); hoverFocusTile.onPointermove($event)"
       @pointerup="cancelMenuHold"
       @pointercancel="cancelMenuHold"
       @dragstart="handleMenuHoldDragStart"
@@ -326,7 +324,7 @@ import {
   ERROR_TOAST_ICON
 } from '../../helpers/utils'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
-import { isTileMarkShortcut, tileKeyboardShortcutsKey, useHoveredTileShortcuts } from '../../helpers/tileNavigation'
+import { isTileMarkShortcut, tileKeyboardShortcutsKey, useHoverFocusTile } from '../../helpers/tileNavigation'
 import { useIncognitoTab } from '../../tabs/TabContext'
 import { getPlatform, getPlatformCategoryRoute, getPlatformChannelRoute, PLATFORM_ICONS } from '../../../platforms/index'
 import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
@@ -943,7 +941,7 @@ function handleTileKeydown(event) {
   handleTileShortcut(event)
 }
 
-const hoveredTileShortcuts = useHoveredTileShortcuts(() => tileKeyboardShortcuts, handleTileShortcut)
+const hoverFocusTile = useHoverFocusTile(() => tileKeyboardShortcuts)
 
 function handleTileShortcut(event) {
   if (tileKeyboardShortcuts && isTileMarkShortcut(event)) {
