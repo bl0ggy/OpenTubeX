@@ -1222,12 +1222,17 @@ const inHistory = computed(() => {
 
 const inSubscriptions = computed(() => route.name === 'subscriptions' || route.name === 'default')
 
-/** Subscription videos can be hidden ("Don't want to watch") from the feeds, and unhidden on the Hidden videos page */
-const canHideFromSubscriptions = computed(() => !!id.value && (inSubscriptions.value || route.name === 'subscriptionHiddenVideos'))
+const inChannel = computed(() => route.path.startsWith('/channel/'))
+
+/**
+ * Subscription videos can be hidden ("Don't want to watch") from the feeds and channel pages,
+ * and unhidden on the Hidden videos page. Channel pages keep hidden videos, marked Hidden.
+ */
+const canHideFromSubscriptions = computed(() => !!id.value && (inSubscriptions.value || inChannel.value || route.name === 'subscriptionHiddenVideos'))
 
 const isHiddenFromSubscriptions = computed(() => !!id.value && store.getters.isSubscriptionVideoHidden(id.value))
 
-const showHiddenMark = computed(() => isHiddenFromSubscriptions.value && route.path.startsWith('/channel/'))
+const showHiddenMark = computed(() => isHiddenFromSubscriptions.value && inChannel.value)
 
 function toggleHiddenFromSubscriptions() {
   const mark = store.getters.getSubscriptionHiddenVideoMarks.get(id.value)
