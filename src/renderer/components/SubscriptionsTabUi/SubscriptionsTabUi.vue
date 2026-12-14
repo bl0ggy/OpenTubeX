@@ -543,6 +543,13 @@ defineExpose({ hasNewContent })
   backdrop-filter: var(--card-bg-blur, none);
 }
 
+/* On phones the bar scrolls away with the feed, leaving the small screen to the videos. */
+@media (pointer: coarse) {
+  .watchQueueControls {
+    position: static;
+  }
+}
+
 .leftToWatchSince {
   --ft-input-max-inline-size: 220px;
 
