@@ -51,8 +51,10 @@ const syncSnapshot = createSyncSnapshotStore(() => db.syncSnapshot, {
 class Settings {
   static pendingSeenStateUpdate = Promise.resolve()
   static migrationPromise = null
-  static startupSettingsExcludedIds = ['bounds', 'syncServerSnapshot', 'subscriptionSeenVideos', 'subscriptionSeenPosts']
-  static seenMarksQuery = { _id: { $in: ['subscriptionSeenVideos', 'subscriptionSeenPosts'] } }
+  static startupSettingsExcludedIds = ['bounds', 'syncServerSnapshot', ...SCOPED_SEEN_MARK_SETTINGS]
+  // Every shared mark list that startup loads, see `grabSubscriptionSeenMarks`.
+  // A list missing here would load empty, and sync would then upload it empty.
+  static seenMarksQuery = { _id: { $in: [...SCOPED_SEEN_MARK_SETTINGS] } }
   // Long enough for startup to reach the read, short enough not to keep an
   // unused copy of the seen marks in memory.
   static prefetchLifetimeMs = 30_000

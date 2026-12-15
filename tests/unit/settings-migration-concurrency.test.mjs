@@ -156,3 +156,12 @@ test('prefetched startup settings are not used after a write starts the migratio
   assert.equal(docs.find(doc => doc._id === 'defaultViewingMode')?.value, 'theatre')
   assert.equal(docs.find(doc => doc._id === 'autoplayVideos')?.value, false)
 })
+
+test('the seen marks read includes hidden videos, which sync would otherwise upload empty', async () => {
+  const hidden = '[{"videoId":"v1","hiddenAt":100}]'
+  await datastore.insertAsync({ _id: 'subscriptionHiddenVideos', value: hidden })
+  const marks = await settings.findSeenMarks()
+  assert.equal(marks.find(d => d._id === 'subscriptionHiddenVideos')?.value, hidden)
+  const startup = await settings.findStartupSettings()
+  assert.equal(startup.find(d => d._id === 'subscriptionHiddenVideos'), undefined)
+})
