@@ -406,6 +406,10 @@ Subscriptions:
       Published Newest: Published (newest)
       Published Oldest: Published (oldest)
     Empty: You have not hidden any videos
+    Count: '{count} hidden videos'
+    Match Count: '{count} of {total} hidden videos match'
+    Search: Search by title, channel or video ID
+    No Match: No hidden video matches your search
     Hide: Don't Want to Watch
     Unhide: Unhide
     Video hidden: "Video hidden: {title}"

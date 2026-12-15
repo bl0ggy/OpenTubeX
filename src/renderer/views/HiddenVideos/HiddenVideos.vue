@@ -15,6 +15,21 @@
         {{ t('Subscriptions.Hidden Videos.Description') }}
       </p>
       <template v-if="hiddenVideos.length > 0">
+        <p class="hiddenVideosCount">
+          {{ query.trim() === ''
+            ? t('Subscriptions.Hidden Videos.Count', { count: hiddenVideos.length })
+            : t('Subscriptions.Hidden Videos.Match Count', { count: matchingVideos.length, total: hiddenVideos.length }) }}
+        </p>
+        <FtInput
+          class="hiddenVideosSearch"
+          input-type="search"
+          :label="t('Subscriptions.Hidden Videos.Search')"
+          :placeholder="t('Subscriptions.Hidden Videos.Search')"
+          :icon="['fas', 'magnifying-glass']"
+          :show-action-button="false"
+          :value="query"
+          @input="changeQuery"
+        />
         <FtSelect
           class="sortSelect"
           :value="sortBy"
@@ -24,7 +39,14 @@
           :icon="sortIcon"
           @change="changeSortBy"
         />
+        <p
+          v-if="matchingVideos.length === 0"
+          class="emptyMessage"
+        >
+          {{ t('Subscriptions.Hidden Videos.No Match') }}
+        </p>
         <FtElementList
+          v-else
           :data="shownVideos"
           :stable-item-keys="true"
           :use-channels-hidden-preference="false"
@@ -32,7 +54,7 @@
           :hide-members-only="false"
         />
         <FtAutoLoadNextPageWrapper
-          v-if="hiddenVideos.length > dataLimit"
+          v-if="matchingVideos.length > dataLimit"
           @load-next-page="increaseLimit"
         >
           <FtFlexBox>
@@ -66,6 +88,7 @@ import FtCard from '../../components/ft-card/ft-card.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtIcon from '../../components/FtIcon/FtIcon.vue'
+import FtInput from '../../components/FtInput/FtInput.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 
 import store from '../../store'
@@ -139,7 +162,24 @@ const hiddenVideos = computed(() => {
     (a.videoId < b.videoId ? -1 : 1))
 })
 
-const shownVideos = computed(() => hiddenVideos.value.slice(0, dataLimit.value))
+const query = ref('')
+
+/** @param {string} value */
+function changeQuery(value) {
+  query.value = value
+}
+
+/** The hidden videos whose title, channel or video ID contains every word of the search */
+const matchingVideos = computed(() => {
+  const words = query.value.toLocaleLowerCase().split(/\s+/).filter(word => word !== '')
+  if (words.length === 0) return hiddenVideos.value
+  return hiddenVideos.value.filter((video) => {
+    const text = `${video.title}\n${video.author ?? ''}\n${video.videoId}`.toLocaleLowerCase()
+    return words.every(word => text.includes(word))
+  })
+})
+
+const shownVideos = computed(() => matchingVideos.value.slice(0, dataLimit.value))
 
 function increaseLimit() {
   dataLimit.value += PAGE_SIZE
